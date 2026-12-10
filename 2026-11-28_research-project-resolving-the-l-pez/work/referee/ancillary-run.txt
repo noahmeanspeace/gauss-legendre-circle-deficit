@@ -1,0 +1,21 @@
+Jacobi and reflections: nodes 120 signed DDs 620 worst residual 2.0776438e-70
+positive kernel 0.25 max relative errors [np.float64(1.328838399206056e-06), np.float64(6.703504085159295e-09), np.float64(1.6776358080505815e-11)]
+positive kernel 0.5 max relative errors [np.float64(1.7753431968969835e-07), np.float64(5.03817765284964e-10), np.float64(1.5726309143815342e-12)]
+positive kernel 0.75 max relative errors [np.float64(2.88367021372693e-08), np.float64(4.94003726814185e-11), np.float64(2.8841373733712317e-12)]
+integrated R at nodes, midpoint, and off-grid: max abs 2.6904931e-43
+supercritical lambda,a,third DD 0.1 12.5 -3.308617626e+33
+supercritical lambda,a,third DD 0.25 5.0 -2.294017776e+34
+supercritical lambda,a,third DD 0.5 2.5 -1.256734045e+40
+supercritical lambda,a,third DD 0.75 5.0 -5.4366485e+34
+supercritical lambda,a,third DD 0.9 12.5 -1.396728796e+34
+supercritical lambda,a,third DD 0.1 12.5 -3.308617626e+33
+supercritical lambda,a,third DD 0.25 5.0 -2.294017776e+34
+supercritical lambda,a,third DD 0.5 2.5 -1.256734045e+40
+supercritical lambda,a,third DD 0.75 5.0 -5.4366485e+34
+supercritical lambda,a,third DD 0.9 12.5 -1.396728796e+34
+power DD max relative drift 5.7522471e-53
+edge .1 first/7th 0.0671465448 0.08966604869 integral residual 8.33e-16 finite discrepancies 0.000141997 9.49776e-6 5.9705e-7 3.73455e-8
+edge .25 first/7th 0.1449242687 0.1867782915 integral residual 1.67e-16 finite discrepancies 0.000265839 1.82482e-5 1.152e-6 7.21241e-8
+edge .5 first/7th 0.2036614862 0.2490384964 integral residual 1.11e-16 finite discrepancies 0.000323683 2.3008e-5 1.46211e-6 9.16785e-8
+edge .75 first/7th 0.1600617039 0.1868292598 integral residual 1.94e-16 finite discrepancies 0.000250825 1.8178e-5 1.1618e-6 7.29544e-8
+edge .9 first/7th 0.07884660322 0.08970299383 integral residual 8.19e-16 finite discrepancies 0.000129413 9.42371e-6 6.0411e-7 3.79668e-8

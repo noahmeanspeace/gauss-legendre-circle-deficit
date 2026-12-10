@@ -1,0 +1,1652 @@
+@@PAGE 1
+arXiv:2305.19128v1  [math.NA]  30 May 2023
+Uniform relations between the Gauss-Legendre
+nodes and weights
+´Oscar L´opez Pouso∗
+Javier Segura†
+May 31, 2023
+Abstract
+Three diﬀerent relations between the Legendre nodes and weights are
+presented which, unlike the circle and trapezoid theorems for Gauss-
+Legendre quadrature, hold uniformly in the whole interval of orthogonality
+(−1, 1). These properties are supported by strong asymptotic evidence.
+The study of these results is motivated by the role they play in certain
+ﬁnite diﬀerence schemes used in the discretization of the angular Fokker-
+Planck diﬀusion operator.
+Keywords: Gauss-Legendre quadrature, asymptotic expansions, uniform
+relations, ﬁnite diﬀerence schemes, angular Fokker-Planck diﬀusion operator.
+MSC2020: 65D32, 33C45, 65D25, 65Z05.
+1
+Introduction
+Given a quadrature rule Q(f) for approximating integrals I(f) in the interval
+(−1, 1)
+I(f) =
+Z 1
+−1
+f(x)dx ≈Q(f) =
+n
+X
+i=1
+wif(xi),
+the formula is said to be of Gauss-Legendre type if it has the maximum possible
+degree of exactness, that is, if I(f) = Q(f) for f any polynomial of degree less
+than 2n. Gauss-Legendre quadrature is a particular case of a more general set
+of quadrature rules, known as Gauss quadratures, and it is the most popular of
+them. The fact that this rule has maximum degree of exactness implies that it is
+rapidly convergent as the number of nodes increases, in particular for integrating
+analytic functions.
+∗Department of Applied Mathematics, Universidade de Santiago de Compostela, 15782
+Santiago de Compostela, Spain. E-mail: oscar.lopez@usc.es
+†Departamento de Matem´aticas, Estad´ıstica y Computaci´on. Universidad de Cantabria,
+39005 Santander, Spain. E-mail: javier.segura@unican.es
+1
+
+@@PAGE 2
+Gauss-Legendre nodes (xi) and weights (wi) are important quantities ap-
+pearing in numerous applications, as they are not only relevant in numerical
+integration but also in the approximation by barycentric interpolation at the
+Legendre nodes (see for instance the applications mentioned in [1] and [7]). In
+the present paper, the study of the uniform relations between the Legendre
+nodes and weights has been motivated by the role these (so far unproven) in-
+equalities play in certain ﬁnite diﬀerence schemes used in the ﬁeld of nuclear
+engineering, speciﬁcally for discretizing the angular Fokker-Planck diﬀusion op-
+erator (see [9] and [11]). In this paper we provide strong asymptotic evidence
+for such uniform results.
+In [2], some asymptotic relations between the nodes and weights of Gauss
+quadratures were explored, which hold for all the nodes inside any ﬁxed com-
+pact interval inside the interval of orthogonality; see also [5] for a more recent
+account of this type of results. The fact that these results hold in ﬁxed compact
+intervals is relevant as this means that such results may not be valid close to the
+endpoints of the interval of orthogonality. In particular, for the Gauss-Legendre
+quadrature the nodes are known to cluster at the ends of the interval (−1, 1) as
+the degree tends to inﬁnity, and as a consequence those results can fail (and in
+fact do fail) for the extreme nodes.
+In this paper we present three cases of asymptotic relations between nodes
+and weights of Gauss-Legendre quadrature which hold uniformly for all the
+nodes in the interval of orthogonality and they do so with a nearly constant
+error term (tending to zero as the degree increases). Similar relations should
+exist for more general quadratures, and they will be explored in a future paper.
+The paper is organized as follows. In section 2 we summarize know asymp-
+totic results for the Legendre nodes and weights, both considering expansions in
+terms of elementary functions and in terms of Bessel functions. In section 3 the
+circle and trapezoid theorems, ﬁrst presented in [2], are revisited and it is dis-
+cussed how these relations fail for the extreme nodes. The new uniform relations
+are described in 4, which are supported by strong asymptotic evidence. Finally,
+section 5 describes the connection of these uniform relations with some ﬁnite
+diﬀerence schemes which are popular in nuclear engineering for discretizing the
+angular Fokker-Planck diﬀusion operator.
+2
+Some preliminary asymptotic results
+We brieﬂy recall some asymptotic estimates for the nodes and weights of Gauss-
+Legendre quadrature. We consider two types of estimations: elementary asymp-
+totic expansions for large degree, valid in compact subintervals inside the interval
+of orthogonality (−1, 1), and uniform expansions in terms of Bessel functions.
+2.1
+Elementary expansions
+The circle and trapezoid theorems of [2] can be obtained using elementary
+asymptotic estimates as n →∞of the nodes and weights.
+We recall these
+2
+
+@@PAGE 3
+results, and give some additional detail by not only considering the dominant
+term.
+Instead of using as asymptotic parameter n, it is more convenient, as done in
+[7], to use κ = n+1/2. Starting with the nodes, we write xi = cos θi, i = 1, . . . n,
+with (see [7, sect. 2.2.2])
+θi = αi + δi, αi =
+κ + 1
+4 −i
+κ
+π, δi ∼c1
+κ2 + c2
+κ4 + . . .
+(1)
+For our purpose, we only need the ﬁrst term in the expansion of δi. We have
+δi = cot αi
+8κ2
++ O(κ−4),
+(2)
+which coincides with the expansion in [4].
+We notice that for the nodes close to the endpoints of the interval of or-
+thogonality i is small or close to n, which means that c1 = O(κ) because
+cot αi = O(κ); similarly, c2 = O(κ3), and so on (see [7, Eq. (2.28)]). This
+indicates that the expansion for δi is not a valid asymptotic representation for
+such nodes.
+Assuming now that we are not considering extreme nodes, we use (2) and
+get
+xi = cos(αi + δi) = cos αi −δi sin αi + O(κ−4) = F(κ) cos αi + O(κ−4),
+(3)
+where
+F(κ) = 1 −
+1
+8κ2 .
+(4)
+For obtaining the corresponding expansion for the weights we must substi-
+tute the expansion for the nodes in the expression for the weights in terms of
+the derivative of the Legendre polynomial, using the expansion for large order
+of the polynomial and re-expanding the result (see Appendix A). We get the
+following expression for the ﬁrst terms:
+wi = π
+κF(κ) sin αi + O(κ−5).
+(5)
+2.2
+Bessel-type expansions
+As an alternative to the previous elementary expansions, we can consider the ex-
+pansions of [3] for Jacobi polynomials and their zeros, and use the corresponding
+expansion for the derivative in order to compute the weights [7]. These expan-
+sions are not so easy to handle as the elementary expansions because they are
+given in terms of Bessel functions. However, they are valid for the nodes inside
+any compact interval of (-1,1] and in particular for the positive nodes. There-
+fore, for the Legendre case (with symmetrical nodes around the origin) they can
+be used for all the nodes.
+3
+
+@@PAGE 4
+Particularizing the result for Jacobi polynomials of [3] to the Legendre case,
+the nodes are given by xi = cos θi with
+θi = βi + δi, βi = jn−i+1
+κ
+, δi = −1
+8κ2
+1 −βi cot βi
+βi
++ β2
+i O(κ−3)
+where jk is the k-th positive zero of the Bessel function J0(x). This gives
+xn−i = F(κ) cos βn−i +
+1
+8κ2
+sin βn−i
+βn−i
++ sin βn−iβ2
+n−iO(κ−3) + O(κ−4).
+Now, in the limit κ →∞for ﬁnite i, we have βn−i = ji+1/κ = O(κ−1) (notice
+that, as i →∞, ji+1 ∼iπ), and expanding in powers of βi
+xn−i = 1 −β2
+n−i
+2
++ O(κ−4) = 1 −j2
+i+1
+2κ2 + O(κ−4).
+(6)
+Of course, this last approximation cannot be accurate for the nodes close to
+0. For example, for the smallest nodes i ∼n/2, and for such nodes and large n,
+jn−i+1 ∼jn/2 ∼nπ/2 (see [13, Eq. 10.21.19]), and so βi ∼π/2 + O(n−1) (as
+corresponds to nodes close to zero); then the approximation (6) is inaccurate
+for such nodes. This approximation can only be used for i << n.
+For the weights, we must substitute the expansion for the nodes in the
+expression for the weights in terms of the derivative of Legendre polynomials,
+using the Bessel-type expansion for this derivative, and re-expanding again in
+inverse powers of κ (see Appendix B). We get
+wn−i =
+2
+κ2J1(ji+1)2
+ 
+1 −
+1
+12κ2 −j2
+i+1
+6κ2 + O(κ−4)
+!
+.
+(7)
+Similarly as commented after Eq. (6), this last approximation is accurate
+for i << n.
+3
+The circle and trapezoid theorems
+Next, we recall the results of [2] for the case of Gauss-Legendre quadrature, but
+giving one additional term in the expansions.
+Theorem 1. Let [a, b] ⊂(−1, 1), then
+1.
+κwi
+π
+q
+1 −x2
+i
+= 1 −
+1
+8 sin2 αiκ2 + O(κ−4) for any i such that xi ∈[a, b].
+2. 2(xi+1 −xi)
+wi+1 + wi
+= 1 +
+π2
+12κ2 + O(κ−4) for any i such that xi, xi+1 ∈[a, b].
+3. xi+1 −xi−1
+2wi
+= 1 −π2
+6κ2 + O(κ−4) for any i such that xi−1, xi+1 ∈[a, b].
+4
+
+@@PAGE 5
+Proof. These relations follow from (3) and (5).
+1. With xi = cos θi, this is the same as proving that
+π sin θi
+κwi
+= 1 +
+1
+8 sin2 αiκ2 + O(κ−4),
+which follows from (5) and the fact that
+sin θi = sin(αi + δi) = sin(αi) + δi cos αi + O(κ−4),
+which, using (2), gives
+sin θi = F(κ) sin αi +
+1
+8 sin αiκ2 + O(κ−4).
+With this and Eq. (5) the result is proved.
+2. The expansion (3) and some elementary trigonometry gives
+xi+1 −xi
+= F(κ) (cos αi+1 −cos αi) + O(κ−4)
+= 2F(κ) sin
+αi −αi+1
+2
+
+sin
+αi + αi+1
+2
+
++ O(κ−4)
+= 2F(κ) sin
+
+i + 1/4
+κ
+π
+
+sin
+ π
+2κ
+
++ O(κ−4)
+and similarly, using (5)
+wi + wi+1
+2
+= π
+κF(κ) sin
+i + 1/4
+κ
+π
+
+cos
+ π
+2κ
+
++ O(κ−5).
+Then
+2(xi+1 −xi)
+wi+1 + wi
+= 2κ
+π tan
+ π
+2κ
+
++ O(κ−4),
+and the ﬁrst two terms in the expansion as κ →+∞prove the result.
+3. First, we have, using (3)
+xi+1 −xi−1
+2
+= F(κ) sin
+αi−1 −αi+1
+2
+
+sin
+αi−1 + αi+1
+2
+
++ O(κ−4)
+= F(κ) sin
+ πκ
+
+sin αi + O(κ−4).
+Then, because wi = πκF(κ) sin αi + O(κ−5), we get
+xi+1 −xi−1
+2wi
+= κ
+π sin
+π
+κ
+
++ O(κ−3),
+and the ﬁrst two terms in the expansion of the sine function give the result.
+5
+
+@@PAGE 6
+The ﬁrst result in the previous theorem is related to the circle theorem,
+which states that
+nwi
+π
+∼
+q
+1 −x2
+i
+for any i such that xi is inside a given ﬁxed compact interval inside (−1, 1). We
+see that the condition that it holds inside a compact given interval is important.
+Indeed, the extreme nodes tend to ±1 as n →∞, and for those the result does
+not hold. We observe that in the previous theorem we have
+κwi
+π
+q
+1 −x2
+i
+= 1 −
+1
+8 sin2 αiκ2
+and for i = n (largest node) the second term in the right hand side does not tend
+to zero because sin α = O(κ). This indicates that the elementary expansion fails
+for such zero, and suggests that the circle theorem does not hold for the largest
+node; the same would be true for the second largest zero, and for ﬁnite number
+of zeros close to the endpoints of the interval of orthogonality. For the rest of
+properties in the theorem, the failure is not so evident, but the next terms in
+the expansions (not shown) do display such problems. These results are neither
+valid for the extreme zeros, although the deviation is smaller in that cases.
+To see more explicitly how these results fail, we can use the asymptotics in
+terms of Bessel functions. For the circle theorem, we have
+κwn−i
+π
+q
+1 −x2
+n−i
+=
+κwn−i
+π sin βn−i(1 + O(κ−2)) ∼
+2
+πji+1J1(ji+1)2 < 1
+That this quantity is smaller than 1, therefore violating the circle theorem, is
+easy to prove (see Appendix C). Deﬁning
+ai =
+2
+πji+1J1(ji+1)2 −1,
+one has that this is a negative and increasing sequence (Appendix C), and the
+circle theorem is violated maximally at the largest node, where a0 = −0.0177079 . . .,
+while for the next node we have a1 = −0.0039098 . . .
+With respect to the second result of the theorem, and considering the ap-
+proximations (6) and (7), we have that
+wn−i + wn−i−1
+2(xn−i −xn−i−1) ∼
+2
+j2
+i+2 −j2
+i+1
+
+1
+J1(ji+2)2 +
+1
+J1(ji+1)2
+
+≡bi + 1.
+We have checked numerically that the the values bi constitute a positive decreas-
+ing sequence and the second result of the previous theorem is violated maximally
+at the largest zero, where b0 = 0.0002756 . . . Finally, for the third result we have
+xn−i+1 −xn−i−1
+2wn−i
+∼1
+8Ji(ji+1)2(j2
+i+2 −j2
+i ) ≡ci + 1
+and the values ci constitute a positive decreasing sequence, as checked numer-
+ically. The third result of the previous theorem is violated maximally at the
+largest zero, where c0 = 0.00010624 . . .
+6
+
+@@PAGE 7
+4
+Uniform relations
+Given the Legendre nodes {xi}n
+i=1, we deﬁne the intermediate nodes {¯xi}n−1
+i=1
+given by
+¯xi = xi + xi+1
+2
+.
+We observe that
+¯xi+1 = ¯xi + xi+2 −xi
+2
+.
+(8)
+We will call these primary intermediate nodes in order to distinguish them
+from the secondary intermediate nodes {¯zi} that we deﬁne as follows:
+¯z0 = −1, ¯zi = ¯zi−1 + wi, i = 1, . . . n,
+that is,
+¯zi = −1 +
+i
+X
+j=1
+wj = 1 −
+n
+X
+j=i+1
+wj.
+(9)
+where we have used that
+n
+X
+i=1
+wi = 2 in the last equality. Notice that ¯zn = 1.
+Additionally, we deﬁne the secondary nodes
+zi = ¯zi−1 + ¯zi
+2
+, i = 1, . . . n,
+that is
+zi = 1 −
+n
+X
+j=i+1
+wj −1
+2wi = zi = −1 +
+i−1
+X
+j=1
+wj + 1
+2wi.
+(10)
+We observe that
+zi+1 = zi + wi + wi+1
+2
+.
+(11)
+Remark 1. If n = 2k, k ∈N, ¯zk = 0, ¯zk+1 = wk+1 and then zk+1 = 1
+2wk+1
+is the smallest positive secondary node.
+On the other hand, if n = 2k + 1,
+k ∈N, then zk+1 = 0 and the smallest positive secondary node is zk+2 =
+1
+2(wk+1 + wk+2).
+Of course, both the intermediate nodes and the secondary nodes are symmet-
+rical with respect to x = 0.
+Summarizing, we have deﬁned the following sets of nodes: the (primary)
+Legendre nodes {xi}n
+i=1. the secondary nodes {zi}n
+i=1, the primary intermediate
+nodes {¯xi}n−1
+i=1 (which are trivially interlaced with the primary nodes) and the
+secondary intermediate nodes {¯zi}n
+i=0, which we will prove that are also inter-
+laced with the primary nodes (and are trivially interlaced with the secondary
+nodes). We will prove that the secondary nodes {zi}n
+i=1 approach asymptotically
+the primary nodes, with a very uniform error term which is O(n−2), and that
+the same will be true with respect to the primary and secondary intermediate
+nodes {¯xi}n−1
+i=1 and {¯zi}n
+i=0.
+7
+
+@@PAGE 8
+4.1
+Relation between the primary and the secondary nodes
+That the secondary nodes approximate the primary nodes xi as n →+∞is
+one of the three uniform relations we will discuss in this section.
+We start
+by proving this fact for the smallest positive nodes (we don’t need to consider
+negative nodes for obvious reasons).
+Lemma 1. Let xi be the smallest positive node, then
+xi
+zi
+= 1 +
+π2
+12κ2 + O(κ−4).
+Proof. If n = 2k, xk+1 is the smallest positive node and xk = −xk+1, wk+1 =
+wk. In addition, as discussed in Remark 1, zk+1 = 1
+2wk+1. Then
+xk+1
+zk+1
+= 2xk+1
+wk+1
+= xk+1 −xk
+wk+1
+= 2 xk+1 −xk
+wk+1 + wk
+,
+and considering the second result of Theorem 1 completes de proof for even n.
+For n = 2k+1, as discussed in Remark 1, xk+1 = zk+1 = 0, and the smallest
+positive node is xk+2. Now, using (11),
+zk+2 = zk+1 + wk+2 + wk+1
+2
+= wk+2 + wk+1
+2
+,
+then
+xk+2
+zk+2
+= 2 xk+2 −xk+1
+wk+2 + wk+1
+and again the second result of Theorem 1 completes the proof.
+Lemma 2. If, as κ →+∞,
+xj
+zj
+= 1 +
+π2
+12κ2 + O(κ−4)
+for j = m then the same holds for j = m ± 1, provided all the nodes are inside
+a ﬁxed compact subset of (−1, 1).
+Proof. We assume that xm
+zm = 1 +
+π2
+12κ2 + O(κ−4), consider the relation (11)
+and then use the second result of Theorem 1:
+zm+1
+= zm + wm + wm+1
+2
+= xm
+
+1 −
+π2
+12κ2 + O(κ−4)
+
++ (xm+1 −xm)
+
+1 −
+π2
+12κ2 + O(κ−4)
+
+= xm+1
+
+1 −
+π2
+12κ2 + O(κ−4)
+
+.
+This proves the result for j = m + 1. That the same holds for j = m −1 is
+obvious.
+8
+
+@@PAGE 9
+Corollary 1. Let [a, b] ⊂(−1, 1) and xk, zk ∈[a, b], then
+xk
+zk
+= 1 +
+π2
+12κ2 + O(κ−3)
+as k →∞.
+The error term in the previous Corollary is n times O(κ−4), which gives
+O(κ−3). However, it appears that it is in fact O(κ−4), as the Bessel-type ex-
+pansions will indicate.
+Corollary 1, similarly to Theorem 1, holds for nodes in a compact interval
+inside (−1, 1). However, we can check that the quantities xi/zi −1 are in fact
+O(κ−2) for all the nodes in (−1, 1) and, as the next results suggest, with an
+asymptotic constant not larger than π2/12. For this purpose, we use the Bessel-
+type expansions of section 2.2.
+We consider the ﬁrst equality in (10) together with the expansions (6) and
+(7). We have
+xn−i
+zn−i
+−1 = 1
+κ2 Ci + O(κ−4),
+with
+Ci = 2
+i−1
+X
+k=0
+J1(jk+1)−2 + J1(ji+1)−2 −j2
+i+1
+2 ,
+(12)
+where the sum is empty for i = 0.
+For the largest zero we have C0 = 0.8187877 . . ., which is quite close to
+the error constant for the smallest nodes, which is C = π2/12 = 0.8224670 . . .
+In fact, the following conjecture appears to be true, as numerical experiments
+show.
+Conjecture 1. The sequence {Ci}∞
+i=0 is positive, increasing and with limit
+lim
+i→∞Ci = π2
+12 .
+In the Appendix D we prove that the limit C∞is ﬁnite.
+Conjecture 1 leads us to the following conjecture.
+Conjecture 2. The primary and secondary nodes of Gauss-Legendre quadrature
+of degree n are such that
+0 < xi
+zi
+−1 <
+π2
+12κ2 , i = 1, . . . n,
+with π2/12 the best possible asymptotic constant.
+The fact that 0 < xi/zi −1 <
+π2
+12κ2 can be used to check that the primary
+nodes and the secondary intermediate nodes are interlaced, that is ¯z0 < x1 <
+¯z1 < x1 < . . . < ¯zn−1 < xn < ¯zn.
+9
+
+@@PAGE 10
+Corollary 2. The primary nodes {xi} and the secondary intermediate nodes
+{¯zi} are interlaced.
+Proof. We are proving the interlacing asymptotically, that is, as κ →∞, and
+assuming Conjecture 2. However the result appears to hold for any n.
+We are checking that in each interval (¯zj−1, ¯zj), j = 1, . . . n −1 there is one
+primary node xj; because there are n + 1 intermediate nodes (including ±1)
+and n primary nodes, this proves interlacing. For proving this, and because
+¯zj −¯zj−1 = wj, we need to prove that |xj −zj|/(wj/2) is smaller than 1, where
+zj = (¯zj−1 + ¯zj)/2 is the middle point of the interval (¯zj−1, ¯zj).
+We use that xj/zj −1 <
+π2
+12κ2 (conjecture 2) and then
+|xj −zj| < |zj| π2
+12κ2 <
+π2
+12κ2 ,
+(13)
+and considering the elementary asymptotic for wj we have
+2|xj −zj|
+wj
+<
+π2
+6κ2wj
+∼
+π
+6κ sinαj
+.
+which is smaller than 1 for large enough κ and ﬁxed j. This would prove the
+result under the same conditions as in Theorem 1, but not for the extreme
+nodes.
+For proving that this holds in all the interval (−1, 1) we have to rely on
+the Bessel expansions for the extreme nodes again. The distance |xj −zj| can
+be uniformly bounded in all the interval using (13); however, the length of
+the interval (¯zj−1, ¯zj) decreases because the positive weights wj decrease with
+increasing j, and we expect that the most problematic case is for j = n.
+Using Bessel asymptotics for wn−i (Eq. (5))
+2|xn−i −zn−i|
+wn−i
+≲π2J1(ji+1)2
+12
+≡Di.
+For the last interval (i = 0) we have D0 = 0.2216664 . . ., for the following
+D1 = 0.0952253 . . . and Di tends to zero as i increases.
+Considering the result proved in Appendix C we have
+Di <
+π
+6ji+1
+= O(i−1).
+4.2
+Relation between the primary and secondary interme-
+diate nodes
+The relation between the intermediate nodes can be shown in a similar way as
+in the previous section, but in this case we will use the third result in Theorem
+1 instead of the second. We ﬁrst prove the following
+10
+
+@@PAGE 11
+Lemma 3. Let {¯xi} be the smallest positive intermediate node, then
+¯xi
+¯zi
+= 1 −π2
+6κ2 + O(κ−4)
+Proof. Let n = 2k, k ∈N; by symmetry we have that ¯xk = ¯zk = 0 and then,
+using (8), the smallest positive intermediate node ¯xk+1 is such that
+¯xk+1 = xk+2 −xk
+2
+,
+and by the third result of Theorem 1
+¯xk+1 = wk+1
+
+1 −π2
+6κ2 + O(κ−4)
+
+and because ¯zk+1 = ¯zk + wk+1 = wk+1 the result is proved for n even.
+Take now n = 2k + 1, k ∈N. Then xk = −xk+2 and xk+1 = 0 and by the
+third result of Theorem 1
+xk+2 −xk
+2wk+1
+= xk+2
+wk+1
+= 2¯xk+1
+wk+1
+.
+Now, by symmetry ¯zk = −¯zk+1 and because ¯zk+1 = ¯zk + wk+1, ¯zk+1 = wk+1/2.
+Therefore
+xk+2 −xk
+2wk+1
+= ¯xk+1
+¯zk+1
+,
+and applying the third result of Theorem 1 to the left-hand side we have the
+desired result.
+Lemma 4. If, as κ →+∞,
+¯xj
+¯zj
+= 1 −π2
+6κ2 + O(κ−4)
+for j = m then the same holds for j = m ± 1, provided all the nodes are inside
+a ﬁxed compact subset of (−1, 1).
+Proof. Considering the property (8) we have
+¯xm+1 = ¯xm + xm+2 −xm
+2
+.
+Now, because we are assuming that ¯xm
+¯zm = 1 −π2
+6κ2 + O(κ−4), using the third
+result of Theorem 1 we have
+¯xm+1 = ¯zm
+
+1 −π2
+6κ2 + O(κ−4)
+
++ wm+1
+
+1 −π2
+6κ2 + O(κ−4)
+
+and because ¯zm+1 = ¯zm + wm+1 the result is proved for j = m + 1.
+11
+
+@@PAGE 12
+As a consequence, and similarly as we proved for the primary and secondary
+nodes in the previous section, we have
+Corollary 3. Let [a, b] ⊂(−1, 1) and xk, zk ∈[a, b], then
+¯xk
+¯zk
+= 1 −π2
+6κ2 + O(κ−3)
+as k →∞.
+And the same comments following Corollary 1 apply here.
+Using the Bessel-type expansions we can conﬁrm, similarly as in the previous
+section, that the relation between primary and secondary intermediate nodes
+holds uniformly in all the interval (−1, 1), and not only in ﬁxed compact subsets.
+Considering the second equality in (9) together with the expansions (6) and
+(7) we have
+¯xn−i
+¯zn−i
+−1 = 1
+κ2 Ei + O(κ−4), i = 1, 2, ...
+with
+Ei = 2
+i
+X
+k=1
+J1(jk)−2 −j2
+i
+4 −j2
+i+1
+4 .
+(14)
+For the largest intermediate node (i = 1) we have D1 = −1.6428507 . . .,
+which is quite close to the error constant for the smallest nodes, which is Ei =
+−π2/12 = −1.6449340 . . .. In fact, the following conjecture appears to be true,
+as numerical experiments show.
+Conjecture 3. The sequence {Ei}∞
+i=1 is negative, decreasing and with limit
+lim
+i→∞Ei = −π2
+6 .
+That the limit is ﬁnite can be proved similarly as it is proved in appendix D
+that the limit C∞is ﬁnite. We omit the proof for brevity.
+The previous result leads to the following conjecture.
+Conjecture 4. The primary and secondary intermediate nodes of Gauss-Legendre
+quadrature of degree n are such that
+0 < 1 −¯xi
+¯zi
+< π2
+6κ2 , i = 1, . . . n,
+with π2/6 the best possible asymptotic constant.
+4.3
+Relation between the ﬁrst order partial moments and
+the intermediate nodes
+Let us now deﬁne α0 = 0, αi = αi−1 −2xiwi, that is,
+αi = −2
+i
+X
+k=0
+xn−kwn−k = 2
+n
+X
+k=i+1
+xkwk.
+12
+
+@@PAGE 13
+This, up to the factor 2, could be called the ﬁrst order partial moments. The
+ﬁrst order moment is, of course,
+n
+X
+k=0
+xkwk = 0.
+We propose the following conjecture relating the ﬁrst order partial moments
+with the secondary intermediate nodes.
+Conjecture 5. The following holds for all the secondary intermediate nodes
+and partial moments:
+0 <
+αi
+1 −(¯zi)2 −1 <
+π2
+12κ2 ,
+where the constant π2
+12 is the best possible.
+The asymptotic evidence supporting this conjecture is not as solid as for
+the case of conjecture 2, as they will be solely based on the Bessel asymptotic
+for large nodes, and assuming another unproved property for Bessel functions.
+However, later we discuss how this can be also seen as a consequence of the
+asymptotic relation between primary and secondary nodes; for this purpose we
+solve an initial value problem relating both results.
+Now we see how the Bessel-type expansions suggest the validity of Conjecture
+5. Taking into account (6) and (7) we have
+xn−kwn−k =
+2
+κ2J1(jk+1)2
+ 
+1 −
+1
+24κ2 −2j2
+k+1
+3κ2
+!
++ O(κ−5),
+and therefore
+αn−i = 4G(κ)S(1)
+i
+κ2
+−8S(2)
+i
+3κ4 + O(κ−5)
+where G(κ) = 1 −
+1
+24κ2
+S(1)
+i
+=
+i
+X
+k=0
+1
+J1(ji+1)2 , S(2)
+i
+=
+i
+X
+k=0
+j2
+i+1
+J1(ji+1)2 .
+On the other hand, considering again (7)
+¯zn−i = 1 −
+i−1
+X
+k=0
+wn−k = 1 −
+ 
+2G(κ)S(1)
+i
+κ2
+−S(2)
+i
+3κ4
+!
++ O(κ−5).
+With this two expansions we get
+αn−i
+1 −(¯zn−i)2 = 1 +
+ 
+S(1)
+i
+−S(2)
+i
+2S(1)
+i
+!
+κ−2 + O(κ−4)
+which proves that
+αn−i
+1 −(¯zn−i)2 −1 = O(κ−2), at least for the large zeros (such
+that ji << κ holds).
+13
+
+@@PAGE 14
+It turns out that the constants
+Ki = S(1)
+i
+−S(2)
+i
+2S(1)
+i
+(15)
+are bounded for any i ∈N, as numerical experiments show. We propose the
+following conjecture.
+Conjecture 6. {Ki}∞
+i=1 is a monotonically increasing positive sequence and
+lim
+i→∞Ki = π2
+12
+We observe K0 = C0 = 0.8187877 . . ., as expected because
+αn
+1 −(¯zn)2 =
+2xnwn
+1 −(1 −wn)2 =
+xn
+1 −wn/2 = xn
+zn
+.
+On the other hand, because K∞= π2/12 = 0.8224 . . ., we observe that the se-
+quence {Ki}, as happened with {Ci}, has very small variation. The convergence
+of the {Ki} sequence appears to be fast, and K100 already approximates π2/12
+with 6 correct digits.
+A consequence of Conjecture 5 is that, considering n even, and because by
+symmetry ¯zn/2 = 0, we have that
+αn/2 = 2
+X
+xi>0
+xiwi = 1 +
+π2
+12κ2 + O(κ−4)
+On other hand, for n odd we have 0 = xk = zk = ¯z(w)
+k
+−1
+2wk for k = (n + 1)/2
+and then
+αk
+= 2
+X
+xi>0
+xiwi =
+
+1 −w2
+k
+4
+ 
+1 +
+π2
+12κ2 + O(κ−4)
+
+,
+= 1 −π2
+6κ2 + O(κ−4).
+These last results, as well as the rest of asymptotic relations between nodes
+and weights, can be numerically checked to high accuracy with an arbitrary
+precision implementation of the algorithm for Gauss-Gegenbauer quadrature of
+[8].
+4.3.1
+A complementary observation that supports Conjecture 5
+Notice that D(x) = 1 −x2 is the solution of the following initial value problem
+(IVP):
+
+y′ = −2x in (−1, 1),
+y(−1) = 0.
+(16)
+Our goal is to prove the following observation, which demonstrates that
+proving that max0≤i≤n |D(¯zi) −αi| = O(n−2) (cf. Conjecture 5) is as diﬃcult
+as proving Conjecture 2, but not more.
+14
+
+@@PAGE 15
+Observation 1. Under Conjecture 2,
+max
+0≤i≤n |D(¯zi) −αi| = O(n−2).
+(17)
+To this aim, we are going to solve the IVP (16) on the mesh of intermediate
+nodes {¯zi}n
+i=0 by means of a convenient numerical method of order 2 which will
+compute the ﬁrst order partial moment αi as the approximation of D(¯zi). Let
+us start trying the mid-point rule:
+ y0 = 0,
+yi+1 = yi −2hi(¯zi + hi/2) for i = 0, . . . , n −1,
+(18)
+where hi = wi+1 is the distance between ¯zi and ¯zi+1.
+Since ¯zi + hi/2 = zi+1, the scheme (18) does not use the desired formula
+yi+1 = yi −2wi+1xi+1, but rather yi+1 = yi −2wi+1zi+1. This problem can be
+easily ﬁxed by considering instead the following adjustment:
+ y0 = 0,
+yi+1 = yi −2hi(¯zi + h∗
+i /2) for i = 0, . . . , n −1,
+(19)
+where h∗
+i = 2(xi+1 −¯zi).
+This scheme computes yi = αi for i = 0, . . . , n,
+whereupon the reasoning is complete and proves Observation 1. The statement
+in Conjecture 2 is needed to guarantee that the step-sizes h∗
+i and hi are close
+enough so that the scheme (19) still has order 2. A detailed proof is given in
+the Appendix.
+5
+Connection with the ﬁeld of nuclear engineer-
+ing
+The results described in this paper have their origin in the ﬁeld of nuclear
+engineering, and represent an advance in the understanding, from the point of
+view of numerical mathematics, of the scheme used by Haldy and Ligou and the
+one designed by Morel to discretize the angular Fokker-Planck diﬀusion operator
+(see [9] and [11]). We now explain this point in more detail.
+Let us deﬁne D(x) = 1 −x2 and suppose that we want to discretize the
+operator
+∆FPf(x) = (D(x)f ′(x))′ ,
+with x ∈[−1, 1],
+(20)
+by using, for each natural n, the mesh formed by the Gauss-Legendre nodes
+xi. This choice, which can be made in any case, acquires special meaning if
+one must solve a PDE of which the above operator is a part and there are
+quantities of interest deﬁned by means of integrals of functions involving the
+solution. To accomplish the discretization, Haldy and Ligou used as support
+the secondary intermediate nodes ¯zi, i = 0, . . . , n, deﬁned in (9), and, going
+through the intermediate step
+∆FPf(xi) ≈D(¯zi)f ′(¯zi) −D(¯zi−1)f ′(¯zi−1)
+wi
+,
+(21)
+15
+
+@@PAGE 16
+they ﬁnally employed
+∆FPf(xi) ≈
+D(¯zi) f(xi+1)−f(xi)
+xi+1−xi
+−D(¯zi−1) f(xi)−f(xi−1)
+xi−xi−1
+wi
+(22)
+for i = 1, . . . , n, where terms containing the undeﬁned items x0 and xn+1 are
+multiplied by zero and must be ignored.
+Since wi = ¯zi −¯zi−1, the idea behind (21) and (22) is clear as soon as one
+thinks of the centered formula of two points for the ﬁrst derivative. It is then
+apparent that the formula (22) will perform better if
+1. xi is close to zi, the mid-point of [¯zi−1, ¯zi] (see Conjecture 2), and
+2. ¯zi is close to ¯xi, the mid-point of [xi, xi+1] (see Conjecture 4).
+In particular, the interlacing property stated in Corollary 2 is needed.
+On the other hand, we have Morel’s scheme, which is obtained by substitut-
+ing in (22) D(¯zi−1) and D(¯zi) by the ﬁrst order partial moments αi−1 and αi,
+respectively. It is natural to think that αi must be close to D(¯zi) (see Conjec-
+ture 5) so as not to lose accuracy. The reader might like to consult references
+[12], [15], and [16] to see that Morel’s scheme is still in use.
+Experimentally, both schemes converge with order 2. The proof of this fact,
+which uses the properties just mentioned, and which perhaps might need some
+others yet to be discovered, is part of a work in progress.
+Some readers will ﬁnd it useful to know that x, xi, ¯zi, and αi are usually
+denoted µ, µi, µi+1/2, and αi+1/2 in the context of nuclear engineering.
+A
+Appendix: Elementary expansion for the weights
+For obtaining the ﬁrst term of the elementary asymptotic expasion for the
+weights, we start from Eqs. (4.3), (4.4), (4.5) and (2.20) of [7] to write
+wi = π
+κ sin θiHκ(θi)−2,
+(23)
+where
+Hκ(θ) =
+
+1 −m2(θ)
+κ2
++ O(κ−4)
+
+sin χ +
+n1(θ)
+κ
++ O(κ−3)
+
+cos χ,
+with χ = κθ −π
+4 and
+m2(θ) =
+1
+384
+24 −3 cos2 θ
+sin2 θ
+, n1(θ) = −1
+8 cot θ
+Now, for obtaining an expansion for the weights we must substitute the expan-
+sion (1) in (23) and re-expand in powers of κ−2. For our purpose, it will be
+enough to use the terms explicitly shown.
+16
+
+@@PAGE 17
+In the expresion for m2 and n1 it will be enough to replace θi by αi. Now,
+we have
+χi = κθi −π
+4 =
+
+n −i + 1
+2
+
+π + di, di = cot αi
+8κ
+,
+and with this
+sin χi = (−1)n−i
+
+1 −d2
+i
+2 + O(κ−4)
+
+, cos χi = −(−1)n−idi + O(κ−3)
+Substituting the expansions
+(−1)n−iHκ(θi)
+= 1 + m2(αi)
+κ2
+−d2
+i2 −din1(αi)
+κ
++ O(κ−4)
+= 1 +
+1
+16κ2 sin2 αi
++ O(κ−4)
+Therefore
+Hκ(θi)−2 = 1 −
+1
+8κ2 sin2 αi
++ O(κ−4).
+(24)
+Finally, we have
+sin θi
+= sin(αi + δi) = sin(αi) + δi cos(αi) + O(κ−4)
+= sin αi
+
+1 −
+1
+8κ2 sin2 αi
+−
+1
+8κ2
+
+(25)
+and substituting (24) and (25) in (23) we get
+wi = π
+κF(κ) sin αi + O(κ−5),
+(26)
+with F(κ) deﬁned in (4). This coincides with the expansion [14, A.8], which is
+obtained by diﬀerent means (using the Riemann-Hilbert approach).
+B
+Appendix: Bessel-type expansion for the weights
+For obtaining the Bessel-type expansions for the Gauss-Legendre weights we
+start by combining eqs. (4.2), (4.4), (4.6) and (3.10) of [7], to write
+wi = 2 sin θi
+κ2θi
+Hκ(θi)−2,
+(27)
+where
+Hκ(θ) = J1(κθ)Y (θ) −
+1
+2θκJ0(κθ)Z(θ)
+with Y (θ) and Z(θ) admitting asymptotic expansions in powers of κ−2
+Y (θ) ∼
+∞
+X
+m=0
+Ym(θ)
+κ2m , Z(θ) ∼
+∞
+X
+m=0
+Zm(θ)
+κ2m
+17
+
+@@PAGE 18
+Because θi = βi +δi with δi = O(κ−2), we have Y (θi) = 1+Y1(βi)κ−2 +O(κ−4)
+and Z(θi) = 1 + O(κ−2). For our purposes, we will only need to known that
+Y0(θ) = Z0(θ) = 1 and that Y1(βi) =
+1
+48 + O(β2
+i ) as βi →0.
+On the other hand κθi = bi + di, with bi = jn−i+1 and then J0(bi) = 0;
+in addition, using the diﬀerentiation formulas [13, 10.6.2] we have J′
+1(bi) =
+−J1(bi)/bi, J′′
+1 (bi) = (2/b2
+i −1)J1(bi), J′
+0(bi) = −J1(bi) and then
+J1(κθi) = J1(bi)
+
+1 −di
+bi + d2
+i
+b2
+i
+−1
+2d2
+i + O(d3
+i )
+
+J0(κθi) = J1(bi)
+
+−di + d2
+i
+2bi + O(d3
+i )
+
+Putting this together and using that Y0(θ) = Z0(θ) = 1 gives
+Hκ(θi) = J1(bi)
+
+1 −1
+2
+di
+bi
++ d2
+i
+4b2
+i
+−1
+2d2
+i + Y1(βi)
+κ2
++ O(κ−4) + O(d3
+i )
+
+(28)
+From this, we can proceed to compute the ﬁrst terms of the asymptotic
+expansion as k →+∞, without any restriction on the values of βi. We are next
+simplifying the expansion by further assuming that βi = jn−i+1/κ << 1, which
+holds for the largest zeros, but no so for the zeros close to the origin. Under
+this approximation βi = O(κ−1), di = O(κ−2). Additionally, using Eq. (3.12)
+of [7], in this limit we have Y1(βi) = 1
+48 + O(κ−2). We neglect all the terms in
+(28) except the ﬁrst two and the dominant contribution from Y1, yielding
+Hκ(θi) = J1(bi)
+
+1 −1
+2
+di
+bi
++
+1
+48κ2 + O(κ−4)
+
+Then
+κθiHk(θ)2 = (bi + di)Fk(θi)2 = biJ1(bi)2
+
+1 +
+1
+24κ2 + O(κ−4)
+
+,
+which we insert in Eq. (27) to get
+wi =
+2 sin θi
+biκJ1(bi)2
+
+1 −
+1
+24κ2 + O(κ−4)
+
+Now, because we are considering that βi = O(κ−1) we have
+sin θi
+= sin(βi + δi) = sin βi + δi cos βi + O(δ2
+i )
+= βi(1 −1
+6β2
+i −
+1
+24κ2 + O(κ−4))
+and ﬁnally we get
+wn−i =
+2
+κ2J1(ji+1)2
+ 
+1 −
+1
+12κ2 −j2
+i+1
+6κ2 + O(κ−4)
+!
+.
+(29)
+This last approximation is accurate for i << n, and coincides with the
+expansion [14, A.6].
+18
+
+@@PAGE 19
+C
+Appendix: proof of a property of Bessel func-
+tions
+Previously, we used the property that
+ai =
+2
+πji+1J1(ji+1)2 −1, i = 0, 1, . . .
+is a negative increasing sequence.
+We prove a more general result, using a
+variant of Sonin’s theorem (see Lemma 3.3 in [10]).
+Theorem 2. Let w(x) be a solution of w′′(x) + A(x)w(x) = 0 in some interval
+where A′(x) > 0 (respectively A′(x) < 0), then the values of w′(x)2 increase
+(respectively decrease) when they are evaluated at the successive zeros of w(x)
+(in increasing order).
+Proof. Let f(x) = w′(x)2+A(x)w(x), which has derivative f ′(x) = A′(x)w(x)2 ≤
+0 (only zero at the zeros of w(x)). Then f(x) has the same monotonicity as A(x)
+and because at the zeros of w(x) we have f(x) = w′(x)2 the result is proved.
+Theorem 3. Let vν(x) =
+p
+πx/2C′
+ν(x), with Cν(x) any solution of the Bessel
+equation, and let ci, i = 1, 2, . . . be the positive zeros of Cν(x) in increasing order.
+The sequence {si}, si = vν(ci)2 −1 is positive and monotonically decreasing
+if |ν| < 1/2, negative and monotonically increasing if |ν| > 1/2 and zero if
+|ν| = 1/2.
+Proof. The function wν(x) =
+p
+πx/2Cν(x) is solution of the diﬀerential equation
+w′′(x) + A(x)w(x) = 0 with
+A(x) = 1 −ν2 −1/4
+x2
+.
+With this, and considering the previous theorem, we deduce that w′
+ν(ci)2
+increases with i if |ν| > 1/2 (because A′(x) > 0), decreases if |ν| < 1/2 (A′(x) >
+0) and is constant if if |ν| = 1/2 (A′(x) = 0).
+Now, because w′
+ν(ci) = vν(ci), the monotonicity properties of the sequence
+{si} are proved. The sign properties follow from the observation that lim
+i→∞si =
+0, which is easy to check by using the asymptotic expansion for Bessel functions
+of larger order [13, 10.7.3, 10.7.4], together with the expansion of the zeros ci
+for large i [13, 10.21.19] (see also [6], section 3.3.1).
+Considering now Cν(x) = J0(x) in the previous theorem, πji+1
+2
+J′
+0(ji+1)2 −1
+is a positive and monotonically decreasing sequence, which proves the property
+we previously used (observe that J′
+0(x) = −J1(x)).
+19
+
+@@PAGE 20
+D
+Apppendix: proof that the limit C∞is ﬁnite
+We prove the convergence in a more general case. Let us deﬁne
+Ci = 2
+i−1
+X
+k=0
+J′
+ν(jk+1)−2 + J′
+ν(ji+1)−2 −j2
+i+1
+2
+with ji the i-th positive zero of Jν(x). For the case ν = 0 we obtain our previous
+deﬁnition.
+We write
+Ci−1 = C0 +
+i−1
+X
+k=1
+sk, sk = Ck −Ck−1.
+We have
+sk = J′
+ν(jk+1)−2 + J′
+ν(jk)−2 −j2
+k+1 −j2
+k
+2
+.
+We are checking that as k →∞, sk = O(k−2), which means that
+∞
+X
+k=1
+sk < ∞
+and completes the proof.
+For this purpose, using [13, 10.17.9], we have
+J′
+ν(jk)−2 = π
+2 jkQν(jk)−2,
+where Qν(z) admits, as z →+∞the expansion
+Qν(z) ∼sin w
+∞
+X
+i=0
+(−1)i b2i
+z2i + cos w
+∞
+X
+i=0
+(−1)i b2i+1
+z2i+1 ,
+where w = z −νπ
+2 −π
+4 . Now, for large k we have [13, 10.21.19]
+jk = ak + δk, δk = 1 −4ν2
+8ak
++ O(a−3
+k ), ak =
+
+k + ν
+2 −1
+4
+
+π.
+(30)
+Now setting z = jk, w =
+ k −1
+2
+
+π + δk and then sin w = (−1)k+1 cos δk,
+cos w = (−1)k sin δk. With this we get Qν(jk) = 1 + O(k−2) and
+ak = π
+2 (jk + jk+1) (1 + O(k−2)) −1
+2(jk+1 −jk)(jk+1 + jk)
+Now, because of (30)
+jk+1 −jk ∼π + (4ν2 −1)π
+8ak+1ak
+= π + O(k−2).
+With this sk = O(k−2).
+20
+
+@@PAGE 21
+E
+Appendix: proof of Observation 1
+In this appendix xi will be a generic point of the mesh, rather than the ith
+Gaussian node.
+By using standard analysis of numerical schemes for initial
+value problems (IVPs), we will prove convergence of order 2 for a scheme which
+contains (19) as a particular case.
+Consider, to be solved with some numerical scheme, the scalar IVP
+
+y′ = f(x) in (−1, 1),
+y(−1) = η ∈R,
+(31)
+where f ∈C2([−1, 1]). This problem has a unique solution y ∈C3([−1, 1]).
+We are going to employ meshes
+x0 = −1 < x1 < . . . < xn−1 < xn = 1
+(32)
+such that, if hi = xi+1 −xi and Hn = max0≤i≤n−1 hi, ones has
+Hn = O(n−1).
+(33)
+On any of these meshes, deﬁne the following scheme:
+ y0 = η,
+yi+1 = yi + hif(xi + h∗
+i /2) for i = 0, . . . , n −1,
+(34)
+where h∗
+i = hi + di, with Dn = max0≤i≤n−1 |di| satisfying
+Dn = O(n−2).
+(35)
+When hi = h∗
+i = h = 2/n, the scheme (34) is easily recognizable as more
+than one numerical method applied to problem (31). One is the mid-point rule
+adapted to have only one step (this can be done because f does not depend on
+y); another one is the modiﬁed Euler scheme, which can be seen as a member
+of the Runge-Kutta family with the following Butcher tableau:
+0
+0
+0
+1/2
+1/2
+0
+0
+1.
+(36)
+Both the mid-point rule and the modiﬁed Euler scheme are known to have
+order 2, so the following result is quite natural.
+Theorem 4. Under the hypotheses (33) and (35), the scheme (34) is convergent
+of order 2, that is to say, max0≤i≤n |y(xi) −yi| = O(n−2).
+The proof of Theorem 4 follows the standard approach, which is proving
+convergence by means of consistency and stability, but, since in this simple case
+function f does not depend on y, stability is trivially satisﬁed.
+21
+
+@@PAGE 22
+Lemma 5. Under the hypotheses (33) and (35), the scheme (34) is consistent
+of order 2, that is to say, for any solution y of y′ = f(x),
+max
+1≤i≤n |τi| = O(n−2),
+(37)
+where τi+1 = (y(xi+1) −y(xi))/hi −f(xi + h∗
+i /2) for i = 0, ..., n −1.
+Proof. In this proof we will employ the notation ∥ϕ∥∞= maxx∈[−1,1] |ϕ(x)| for
+ϕ ∈C([−1, 1]).
+Notice that τi+1 = (y(xi+1)−y(xi))/hi−y′(xi+h∗
+i /2) because y is a solution
+of y′ = f(x), and recall that y ∈C3([−1, 1]). Now use the Taylor expansions
+y(xi+1) = y(xi) + hiy′(xi) + h2
+i
+2 y′′(xi) + h3
+i
+6 y′′′(ξi)
+(38)
+and
+y′(xi + h∗
+i /2) = y′(xi) + h∗
+i
+2 y′′(xi) + (h∗
+i )2
+8
+y′′′(ξ∗
+i )
+(39)
+together with h∗
+i = hi + di to write
+τi+1 = {y′(xi) + hi
+2 y′′(xi) + h2
+i
+6 y′′′(ξi)} −
+{y′(xi) + (hi + di)
+2
+y′′(xi) + (hi + di)2
+8
+y′′′(ξ∗
+i )} =
+h2
+i
+6 y′′′(ξi) −di
+2 y′′(xi) −(hi + di)2
+8
+y′′′(ξ∗
+i ).
+(40)
+So,
+|τi+1| ≤H2
+n
+6 ∥y′′′∥∞+ Dn
+2 ∥y′′∥∞+ (H2
+n + 2HnDn + D2
+n)
+8
+∥y′′′∥∞
+(41)
+for i = 0, ..., n −1, and, as the bound on the right hand side does not depend
+on i, the result follows from the hypotheses (33) and (35).
+Now Theorem 4 can be proved as follows.
+Proof of Theorem 4. The conclusion max0≤i≤n |y(xi) −yi| = O(n−2) will be
+proved if max1≤i≤n |y(xi) −yi| = O(n−2), as y(x0) = y0 = η.
+Due to the deﬁnition of τi+1 in Lemma 5, the values y(xi) of the exact
+solution satisfy
+ y(x0) = η,
+y(xi+1) = y(xi) + hi(f(xi + h∗
+i /2) + τi+1) for i = 0, . . . , n −1,
+(42)
+while the approximate values yi satisfy the scheme (34). Hence, we have that,
+for i = 0, . . . , n −1,
+y(xi+1) −yi+1 = y(xi) −yi + hiτi+1,
+(43)
+22
+
+@@PAGE 23
+so
+|y(xi+1) −yi+1| ≤|y(xi) −yi| + Hn|τi+1|.
+(44)
+By induction,
+|y(xi) −yi| ≤Hn
+i
+X
+j=1
+|τj|
+(45)
+for i = 1, ..., n, which implies
+max
+1≤i≤n |y(xi) −yi| ≤Hn
+n
+X
+i=1
+|τi|.
+(46)
+The proof ends by combining (46) with the inequality
+Hn
+n
+X
+i=1
+|τi| ≤nHn max
+1≤i≤n |τi|,
+(47)
+the hypothesis (33), and the consistency of order 2 stated in Lemma 5.
+Notice that, under Conjecture 2, the scheme (19) converges with order 2 in
+virtue of Theorem 4. Indeed, the collection {hi}n−1
+i=0 = {wi}n
+i=1 is known to
+satisfy (33), and Conjecture 2 implies that, for the h∗
+i in (19), hypothesis (35)
+holds as well. So, we have in this way a detailed proof of Observation 1.
+Declarations
+Ethical Approval
+Not applicable.
+Availability of supporting data
+Not applicable.
+Competing interests
+None.
+Funding
+OLP acknowledges support from Ministerio de Ciencia e Innovaci´on, project
+PID2021-122625OB-I00 with funds from MCIN/AEI/10.13039/501100011033/
+FEDER, UE, and from the Xunta de Galicia (2021 GRC Gl-1563 - ED431C
+2021/15).
+JS acknowledges support from Ministerio de Ciencia e Innovaci´on, project
+PID2021-127252NB-I00 with funds from MCIN/AEI/10.13039/501100011033/
+FEDER, UE.
+23
+
+@@PAGE 24
+Authors’ contributions
+Both authors contributed equally.
+Acknowledgments
+JS thanks A. Gil and N. M. Temme for useful comments.
+References
+[1] I. Bogaert. Iteration-free computation of Gauss-Legendre quadrature nodes
+and weights. SIAM J. Sci. Comput., 36(3):A1008–A1026, 2014.
+[2] P. J. Davis and P. Rabinowitz. Some geometrical theorems for abscissas
+and weights of Gauss type. J. Math. Anal. Appl., 2:428–437, 1961.
+[3] C. L. Frenzen and R. Wong. A uniform asymptotic expansion of the Jacobi
+polynomials with error bounds. Canad. J. Math., 37(5):979–1007, 1985.
+[4] Luigi Gatteschi and Giovanna Pittaluga.
+An asymptotic expansion for
+the zeros of Jacobi polynomials. In Mathematical analysis, volume 79 of
+Teubner-Texte Math., pages 70–86. Teubner, Leipzig, 1985.
+[5] Walter Gautschi. The circle theorem and related theorems for Gauss-type
+quadrature rules. Electron. Trans. Numer. Anal., 25:129–137, 2006.
+[6] Amparo Gil and Javier Segura. On the complex zeros of Airy and Bessel
+functions and those of their derivatives. Anal. Appl. (Singap.), 12(5):537–
+561, 2014.
+[7] Amparo Gil, Javier Segura, and Nico M. Temme. Noniterative computation
+of Gauss-Jacobi quadrature.
+SIAM J. Sci. Comput., 41(1):A668–A693,
+2019.
+[8] Amparo Gil, Javier Segura, and Nico M. Temme. Fast and reliable high-
+accuracy computation of Gauss-Jacobi quadrature.
+Numer. Algorithms,
+87(4):1391–1419, 2021.
+[9] Pierre-Andr´e Haldy and Jacques Ligou.
+A multigroup formalism to
+solve the Fokker-Planck equation characterizing charged particle transport.
+Nucl. Sci. Eng., 74(3):178–184, 1980.
+[10] Rowan Killip and Monica Visan. Sonin’s argument, the shape of solitons,
+and the most stably singular matrix. In Harmonic analysis and nonlinear
+partial diﬀerential equations, RIMS Kˆokyˆuroku Bessatsu, B74, pages 23–32.
+Res. Inst. Math. Sci. (RIMS), Kyoto, 2019.
+[11] Jim E. Morel. An improved Fokker-Planck angular diﬀerencing scheme.
+Nucl. Sci. Eng., 89(2):131–136, 1985.
+24
+
+@@PAGE 25
+[12] Edgar Olbrant and Martin Frank. Generalized Fokker-Planck theory for
+electron and photon transport in biological tissues: application to radio-
+therapy. Comput. Math. Methods Med., 11(4):313–339, 2010.
+[13] Frank W. J. Olver, Daniel W. Lozier, Ronald F. Boisvert, and Charles W.
+Clark, editors. NIST handbook of mathematical functions. U.S. Department
+of Commerce, National Institute of Standards and Technology, Washing-
+ton, DC; Cambridge University Press, Cambridge, 2010. With 1 CD-ROM
+(Windows, Macintosh and UNIX).
+[14] Peter Opsomer and Daan Huybrechs. Arbitrary-order asymptotic expan-
+sions of Gaussian quadrature rules with classical and generalised weight
+functions. arXiv:2208.11423, 2022.
+[15] Japan K. Patel, James S. Warsa, and Anil Kant Prinja. Accelerating the
+solution of the SN equations with highly anisotropic scattering using the
+Fokker-Planck approximation. Annals Nucl. Eng., 147:107665, 2020.
+[16] James S. Warsa and Anil Kant Prinja. A moment preserving SN discretiza-
+tion for one-dimensional Fokker-Planck equation. Trans. Am. Nucl. Soc.,
+106:362–365, 2012.
+25

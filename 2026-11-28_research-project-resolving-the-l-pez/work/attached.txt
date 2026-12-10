@@ -1,0 +1,331 @@
+           A uniform circle bound for
+             Gauss–Legendre nodes and weights
+
+
+                       Research draft for independent review
+
+                               28 November 2026
+
+
+
+                                      Abstract
+
+         Let xi, wi be the nodes and weights of n-point Gauss–Legendre quadrature on [−1, 1],
+     and let κ = n + 2.1 We give a complete analytic argument for
+
+                                  κwi  2       1 −x2i          1                       0 < 1 −x2i −     <          ≤                                π      1 + 4κ2(1 −x2i )   4κ2 + 1.
+
+      This implies Conjecture 1 of López Pouso and Segura (2025), with a stronger upper bound.
+    A positive Nicholson integral turns the weight into a probability average. Jensen’s inequality
+       yields the necessary monotonicity, and an elementary gamma-ratio bound controls its value
+      at the midpoint. The proof applies to every n ≥1 and has no finite verification dependency.
+    We also identify the extremal node positions and show that the leading uniform constant 1/4
+        is optimal.
+
+Draft status. The argument below has been independently checked within this research session,
+including its normalizations and endpoints. It has not been reviewed by an external specialist.
+The literature search did not locate an existing resolution of the stated conjecture; the specific
+remaining priority checks are recorded in Section 6. No novelty is claimed for the classical
+Nicholson formula or for the gamma-ratio inequality used in the proof.
+
+
+1  Statement and context
+
+Normalize the Legendre polynomial by Pn(1) = 1. Its n distinct roots x1, . . . , xn lie in (−1, 1),
+and the Gauss–Legendre weights are
+
+                                           2
+                                 wi =                          .                                   (1)
+                                          (1 −x2i )P ′n(xi)2
+
+Write
+                            1                                       κwi  2            κ = n + 2,   K = κ2,      si = 1 −x2i ,      δi = si −              .                                                        π
+López Pouso and Segura [1, Section 3.1, Conjecture 1] conjectured 0 < δi < 1/(4K) uniformly
+over all nodes. Their interior and endpoint asymptotic analyses do not by themselves provide a
+uniform finite-degree proof.
+
+Theorem 1. For every integer n ≥1 and every node i = 1, . . . , n,
+
+                                                  si         1       1
+                          0 < δi <      ≤     <       .                           (2)
+                                  1 + 4Ksi  4K + 1  4K
+
+Equivalently, the weights satisfy the explicit bounds
+
+                             2π(1 −x2i )         π q
+                           < wi <    1 −x2i .                           (3)              q                            1 + 4K(1 −x2i )       κ
+
+
+                                         1
+For fixed n, δi strictly decreases as |xi| increases. Moreover, define
+                        Cn = 1 −κ2  Γ((n + 1)/2)  4 .                               (4)
+                                      4  Γ((n + 2)/2)
+
+Then δi ≤Cn < 1/(4K + 1), and δi = Cn if and only if xi = 0. Finally,
+
+                                                 1
+                                    sup                                       Kδi = 4,                                        n≥1,                                        1≤i≤n
+
+so the leading constant in the original conjecture is best possible.
+
+
+2 A positive probability representation
+
+We distinguish the ordinary Legendre function Qn(z) for z > 1 from the real Ferrers function
+Qn(x) for −1 < x < 1. The former is normalized by Q0(z) = 12 log((z + 1)/(z −1)). These are
+the normalizations in the Nicholson identity [2, 18.17.7]:
+
+                            4          4 Z ∞ Qn(x2 + (1 −x2)t)
+                    Pn(x)2 +   Qn(x)2 =       √             dt.                   (5)
+                            π2         π2  1            t2 −1
+
+For s = 1 −x2, put
+                                    Z ∞ Qn(1 + u)
+                                  In(s) =                du.
+                                                 0 pu(u + 2s)
+
+The substitution u = s(t −1) transforms the integral in (5) into In(s). The Wronskian [2, 14.2.4]
+is
+                                                                                               ′             1                          Pn(x)Q′n(x) −Pn(x)Qn(x) =            .                                                    1 −x2
+At a node this gives Qn(xi) = −1/[siP n(xi)],′     and hence
+
+                                               1       wi
+                               In(si) = Qn(xi)2 =      =      .                           (6)
+                                                  s2i P ′n(xi)2    2si
+
+For completeness, positivity and normalization of the required measure follow from an elementary
+integral calculation. Neumann’s representation in the ordinary normalization is
+
+                                  1 Z 1 Pn(v)
+                         Qn(z) =             dv,     z > 1.
+                                  2  −1 z −v
+
+Using Rodrigues’ formula and integrating by parts n times yields
+
+                                   1  Z 1    (1 −v2)n
+                    Qn(1 + u) =                     dv > 0.                       (7)
+                                  2n+1  −1 (1 + u −v)n+1
+
+The boundary terms vanish because (1 −v2)n has a zero of order n at both endpoints. For
+n = 0 no integrations by parts are needed. DLMF 14.12.13 writes Neumann’s formula for the
+Olver-normalized function Qn = Qn/n!; this accounts for the factor n! when comparing that
+formula with the one above.
+
+More generally, set
+                                 Z ∞
+                      Mr =    ur−1/2Qn(1 + u) du.
+                                             0
+
+
+
+
+
+                                         2
+For −1 < r < n + 1  the positive integrand in (7) permits Tonelli’s theorem. Two beta integrals       2             2,
+give
+                Mr = 2r−1/2B(r + 2,1 n + 12 −r)B(r + 12, n + 1)
+                                 Γ(r + 12)2Γ(n + 12 −r)                = 2r−1/2                                    .                                  (8)
+                                  Γ(n + 3 + r)                                                       2
+In particular,
+                                      π
+                           M0 = √                                            2 κ.                                        (9)
+Thus
+                                 u−1/2Qn(1 + u)
+                        dµn(u) =                du,    u > 0,
+                            M0
+is a probability measure with strictly positive density on (0, ∞). Define, for any s > 0,
+                                   u  −1/2   2κ√s
+                        Rn(s) = Eµn  1 +     =       In(s).                       (10)
+                                         2s         π
+It follows that 0 < Rn(s) < 1 and, by (6),
+                                κwi
+                         Rn(si) = π√si ,      δi = si 1 −Rn(si)2  .                       (11)
+
+This is an exact identity for every degree, rather than an asymptotic approximation.
+
+
+3 A monotonicity lemma for probability averages
+
+Lemma 2. Let µ be a probability measure on (0, ∞) and put
+
+        r  s           Z
+          ra(s) =          R(s) =   ra(s) dµ(a),  T(s) = s R(s)−2 −1  ,     s > 0.                   s + a,
+Then T(s) > 0 and T ′(s) ≥0. If µ is not concentrated at one point, then T ′(s) > 0. In all cases,
+F(s) = s(1 −R(s)2) is strictly increasing.
+
+Proof. Since 0 < ra(s) < 1, also 0 < R(s) < 1 and T(s) > 0. Direct differentiation gives
+                       2s r′a(s) = ra(s) −ra(s)3,    0 < r′a(s) ≤1                                                                 2s.
+On each compact subinterval of s > 0 the derivatives are bounded by an integrable constant, so
+differentiation under the probability integral is valid. Consequently,
+                                 2sR′(s) = R(s) −Era(s)3.
+
+It follows that
+                                          Era(s)3                           T ′(s) =     −1 ≥0.                               (12)
+                                         R(s)3
+The inequality is Jensen’s inequality for v 7→v3 on (0, ∞).  Strict convexity and the strict
+monotonicity of a 7→ra(s) give the claimed equality condition. Finally,
+                            sT(s)               T(s)2 + s2T ′(s)
+                   F(s) =          F ′(s) =          > 0.                            s + T(s),                (s + T(s))2
+
+
+
+Apply this lemma to the image of µn under u 7→a = u/2. In the following, R = Rn and T = Tn.
+For 0 < s ≤1 we have
+                                  0 < Tn(s) ≤Tn(1).                                  (13)
+
+The inequality is strict for s < 1.
+
+
+                                         3
+4  Midpoint evaluation and a gamma-ratio bound
+
+
+The three-term recurrences at zero give
+
+                   Γ(m + 1/2)
+         P2m(0) = (−1)m √π Γ(m + 1),         P2m+1(0) = 0,
+                                             √π Γ(m + 1)
+        Q2m(0) = 0,                        Q2m+1(0) = (−1)m+1                     .
+                                                    2Γ(m + 3/2)
+
+The initial values are P0(0) = 1, P1(0) = 0, Q0(0) = 0, and Q1(0) = −1. Both parity cases
+therefore give, using (5),
+                                π  Γ((n + 1)/2)  2
+                                 In(1) =                               .
+                                     4  Γ((n + 2)/2)
+
+Write
+                  n + 1
+           A =                                               ,     z = A −1 = κ     g(A) = Γ(A + 1/2) .                       2               4   2,             Γ(A)
+
+Equation (10) becomes
+
+                                     z               g(A)4
+                        Rn(1) =           ,     Tn(1) =     −1.                       (14)
+                                 g(A)2                z2
+
+Lemma 3. For every real A > 0,
+
+                        Γ(A + 1/2)  4                          < A −1  2 + 1                            Γ(A)             4      16.
+
+Proof. Let
+                                            g(A)4
+                          H(A) =                       .
+                                  (A −14)2 + 161
+The gamma recurrence and the exact identity
+
+                    (A + 12)4 (A −14)2 + 161
+                                                   3      1   4A + 1                     −A4 (A + 4)2 + 16 =     > 0                                                    128
+imply H(A + 1) > H(A). The standard gamma-ratio limit Γ(y + 1/2)/Γ(y) ∼√y [2, 5.11.13]
+gives H(A + m) →1 as m →∞. Every term of this strictly increasing sequence is below its
+limit, so H(A) < 1.
+
+Since 16z2 = 4K, (14) and Lemma 3 give
+
+                                          1     1
+                                  Tn(1) <   =       .                                 (15)
+                                          16z2  4K
+
+5  Conclusion, equality conditions, and sharpness
+
+
+Combining (13) and (15), we obtain
+
+                                  s            s
+                    Rn(s)2 =      >                 (0 < s ≤1).
+                              s + Tn(s)   s + 1/(4K)
+
+At a node, equation (11) yields
+
+                                     siTn(si)          si         1
+                      0 < δi =       <      ≤             .
+                                          si + Tn(si)   1 + 4Ksi   1 + 4K
+
+                                         4
+The last inequality uses 0 < si ≤1 and the increasing function s 7→s/(1 + 4Ks). Its possible
+equality at si = 1 does not affect the preceding strict inequality. This proves (2), including all
+degrees and endpoints in the node index. Rearranging gives (3).
+Lemma 2 says that Fn(s) = s(1 −Rn(s)2) strictly increases with s. Since s = 1 −x2, it strictly
+decreases with |x|. Its midpoint value is exactly Cn in (4). Thus the largest deficits occur at
+the node or two nodes nearest zero, the smallest occur at the outermost node(s), and δi = Cn
+precisely when xi = 0. For even n the midpoint is not a node and every δi < Cn.
+
+To verify optimality of the leading constant without requiring a higher-order gamma asymptotic
+expansion, let mr = Mr/M0. Equation (8) gives, for n ≥2,
+
+                               1                     9
+                 m1 =           m2 =                        2(K −1),        4(K −1)(K −4).
+
+Taylor’s theorem on the whole half-line u ≥0 gives
+
+                         1 −u ≤(1 + u/2)−1/2 ≤1 −u + 3u2 .
+                             4                     4   32
+
+After integration, Rn(1) = 1 −1/(8K) + O(K−2). Therefore KFn(1) →1/4. Along odd degrees
+the midpoint is a node, so Kδi →1/4 for the central nodes. Together with the strict upper
+bound this proves the stated supremum.
+
+
+6  Verification record and remaining priority checks
+
+Mathematical coverage. The main proof is analytic for every n ≥1. It uses only the explicit
+classical identities cited above, a positive beta integral, Jensen’s inequality, the gamma recurrence,
+and its standard one-variable limiting ratio. It leaves no unproved uniformity assumption and no
+finite parameter remainder.
+
+Exact computational cross-check. The accompanying Python program uses rational root
+brackets, exact polynomial signs, and a rational enclosure of π from Machin’s formula. It verified
+the original and stronger node-dependent bounds for 1 ≤n ≤32: 272 nonnegative root locations,
+including central zero roots, cover 528 nodes by symmetry. Ordinary floating point was used
+only to propose initial brackets; all acceptance decisions use integer or rational arithmetic. These
+checks are independent corroboration and are not proof dependencies.
+
+Earlier route retained in the packet. Before the shorter argument was found, a three-moment
+Taylor estimate and a positive-coefficient certificate covered n ≥6, and rational checks covered
+n ≤5. Two independently implemented coefficient verifiers agreed. That route is archived for
+comparison; the probability-monotonicity proof above is the preferred presentation.
+
+Priority status as of 28 November 2026. The original published paper, its available arXiv
+history, the authors’ subsequent quadrature algorithm paper, Gautschi’s classical circle theorem,
+DLMF, and the Cohl–Durand product-formula paper were checked. No resolution of this exact
+conjecture was found in those sources. Nicholson methods for Legendre bounds are classical:
+the present note does not claim their invention. Full-text comparison remains incomplete for
+Durand’s 1975 chapter, especially Section 5; the 2026 Jacobi-bounds preprint arXiv:2608.30304;
+and the 2025 Morel differencing paper DOI 10.1080/23324309.2025.2492685. An external priority
+and mathematical review should precede submission. This is a precise outstanding bibliographic
+task, not an additional assumption in Theorem 1.
+
+
+
+
+
+                                         5
+References
+
+
+[1] O. López Pouso and J. Segura, Uniform relations between the Gauss–Legendre nodes and
+   weights, Journal of Inequalities and Applications 2025, 40 (2025). https://doi.org/10.
+   1186/s13660-025-03283-w. Preprint: https://arxiv.org/abs/2305.19128.
+
+[2] NIST Digital Library of Mathematical Functions, equations 18.17.7, 14.2.4, 14.12.13, and
+    5.11.13. https://dlmf.nist.gov/18.17.E7; https://dlmf.nist.gov/14.2.E4; https://
+   dlmf.nist.gov/14.12.E13; https://dlmf.nist.gov/5.11.E13.
+
+[3] H. S. Cohl and L. Durand, Integral representation for a product of two Jacobi function-
+    s of the second kind, Journal of Mathematical Analysis and Applications (2026), DOI
+   10.1016/j.jmaa.2026.130450. https://arxiv.org/abs/2508.08085. See in particular Sec-
+    tion 6 and the equivalent Legendre Nicholson formula.
+
+[4] L. Durand, Nicholson-type integrals for products of Gegenbauer functions and related topics,
+    in R. Askey (ed.), Theory and Application of Special Functions, Academic Press (1975), pp.
+   353–374. Bibliographic record verified; chapter full text not obtained in this session.
+
+[5] W. Gautschi, The circle theorem and related theorems for Gauss-type quadrature rules, author-
+   hosted manuscript. https://cs.purdue.edu/homes/wxg/circle.pdf. Theorem 1 concerns
+    fixed compact subintervals and asymptotic equivalence.
+
+
+
+
+
+                                         6

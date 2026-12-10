@@ -1,0 +1,2208 @@
+@@PAGE 1
+FAST AND ACCURATE COMPUTATION OF CLASSICAL
+GAUSSIAN QUADRATURES ∗
+AMPARO GIL†, JAVIER SEGURA‡, AND N.M. TEMME§
+Abstract.
+Algorithms for computing the classical Gaussian quadrature rules (Gauss–Jacobi,
+Gauss–Laguerre, and Gauss–Hermite) are presented, based on globally convergent fourth-order it-
+erative methods combined with asymptotic approximations, which are applied in complementary
+regions of the parameter space.
+This approach yields methods that improve upon existing algo-
+rithms in speed, accuracy, and computational range. The MATLAB algorithm for Gauss–Jacobi is
+faster than previous methods and lifts the upper restrictions on the parameters imposed by those
+methods (α, β ≤5); for example, for degrees up to 106 all nodes and weights can be computed
+within the underflow limit for −1 < α, β ≤30, and the computable range of parameters is much
+larger for smaller degrees, limited only by intrinsic overflow/underflow constraints. For the particu-
+lar case of Gauss–Legendre quadrature (α = β = 0), a specific asymptotic approach is considered,
+which yields the most efficient MATLAB implementation available so far. The Gauss–Laguerre and
+Gauss–Hermite algorithms incorporate subsampling, and scaling is also available in order to extend
+the computational range. Gauss–Radau and Gauss–Lobatto variants are also considered, along with
+the computation of the associated barycentric weights. Additionally, arbitrary-precision algorithms
+(in Maple) are offered for the symmetric cases (Gauss–Gegenbauer and Gauss–Hermite), which can
+be used to compute thousands of nodes with hundreds of digits in a matter of seconds.
+Key words. Gaussian quadrature; numerical algorithms; iterative and asymptotic methods.
+MSC codes. 65D32, 65-04, 41A60, 65H05
+1. Introduction. Gaussian quadrature rules for computing integrals
+I(f) =
+Z b
+a
+f(x)w(x)dx ≈
+n
+X
+i=1
+wif(xi) = Qn(f),
+where w(x) is a positive weight function defined on the interval [a, b] (with a and/or
+b possibly infinite), are quadrature rules with maximal polynomial exactness. Specif-
+ically, they satisfy I(xk) = Qn(xk) for k = 0, 1, . . . , 2n −1.
+As is well known, the nodes xi of an n-point Gaussian quadrature rule correspond
+to the zeros of the orthogonal polynomial pn(x) of degree n (unique up to a normal-
+ization factor) that satisfies I(xkpn(x)) = 0,
+k = 0, 1, . . . , n −1. The quadrature
+weights are related to the values of the orthogonal polynomials at these nodes. The
+nodes and weights can also be expressed in terms of the eigenvalues and eigenvectors
+of the Jacobi matrix associated with the three-term recurrence relation satisfied by
+the family of orthogonal polynomials {pk(x)}k∈N. See, for instance, [12, sect. 5.3].
+Particularly relevant are the so-called classical quadrature rules, for which explicit
+expressions for the orthogonal polynomials are known. These include Gauss–Jacobi
+(Gauss–Legendre as a particular case), Gauss–Laguerre and Gauss–Hermite quadra-
+tures. In these cases, the weights of the n-point rule can be expressed in terms of the
+∗Submitted to SIAM J. Sci. Comput.
+Funding:
+The authors acknowledge support from Ministerio de Ciencia e Innovaci´on,
+projects PID2021-127252NB-I00 (MCIN/AEI/10.13039/501100011033/ FEDER, UE) and PID2024-
+159583NB-I00 (MICIU/ AEI / 10.13039/501100011033 / FEDER, UE)
+†Depto. de Matem´atica Aplicada y Ciencias de la Computaci´on, Universidad de Cantabria, Avda.
+de los Castros, s/n, 39005 Santander, Spain (amparo.gil@unican.es).
+‡Depto. de Matem´aticas, Estad´ıstica y Computaci´on, Universidad de Cantabria, Avda. de los
+Castros, s/n, 39005 Santander, Spain (javier.segura@unican.es).
+§Valkenierstraat 25, 1825 BD Alkmaar, the Netherlands (nic@temme.net).
+1
+arXiv:2509.16716v2  [math.NA]  11 Dec 2025
+
+@@PAGE 2
+2
+A. GIL, J. SEGURA AND N. M. TEMME
+Hermite
+Laguerre
+Jacobi
+(α > −1)
+(α > −1, β > −1)
+(a, b)
+(−∞, +∞)
+(0, +∞)
+(−1, 1)
+w(x)
+e−x2
+xαe−x
+(1 −x)α(1 + x)β
+pn(x)
+Hn(x)
+L(α)
+n (x)
+P (α,β)
+n
+(x)
+kn
+2n
+(−1)n/n!
+(n + α + β + 1)n
+2nn!
+wi
+√π2n+1n!
+H′
+n(xi)2
+Γ(n + α + 1)
+n!xiL(α)′
+n
+(xi)2
+Mn,α,β
+(1 −x2
+i )P (α,β)′
+n
+(xi)2
+Table 1
+Classical Gaussian quadratures: interval of integration (a, b), weight function w(x), orthogonal
+polynomial pn(x) and its leading order coefficient kn [22, table 18.3.1], and expression for the weights
+[13]. The constant Mn,α,β is Mn,α,β = 2α+β+1Γ(n + α + 1)Γ(n + β + 1)/(n!Γ(n + α + β + 1)).
+derivative of the corresponding orthogonal polynomial evaluated at the nodes. Table
+1 summarizes the fundamental relations for these quadratures.
+Gaussian quadrature rules exhibit fast convergence, particularly for analytic func-
+tions [11], making them widely used in numerous applications, including spectral
+methods. This does not imply, however, the superiority of any Gaussian quadrature
+rule over other quadrature rules. For instance, it has been observed that the sim-
+pler Clenshaw-Curtis quadrature rule is competitive with Gauss–Legendre in terms
+of convergence rate [31, 32, 34].
+On the other hand, the computation of Gauss–Legendre quadratures has dramat-
+ically improved, becoming almost elementary in terms of asymptotic approximations
+[1, 26], as we later explain.
+Furthermore, for classical Gauss quadratures, several
+algorithms have been described that can efficiently compute even millions of nodes
+[1, 2, 13, 14, 15, 17, 20], clearly overruling the well-known Golub-Welsch algorithm
+[19] (see also [12, sect. 5.3.2]). The algorithms we present in this paper share this
+capability, while enlarging the range of computation of previous software packages
+and improving performance. For more general weight functions outside the classical
+case, these methods are not available, and their computation unavoidably requires
+slower Golub–Welsch-type approaches (see Gautschi’s monograph [10] and [23] for a
+more recent example).
+Our algorithms for classical Gauss quadratures are based on the asymptotic meth-
+ods described in [13] (Gauss–Hermite and Gauss–Laguerre) and [15] (Gauss–Jacobi),
+as well as on the globally convergent iterative methods of [14] (Gauss–Hermite and
+Gauss–Laguerre) and [17] (Gauss–Jacobi). The MATLAB and Maple programs im-
+plementing these algorithms are available in the GitHub repository:
+http://github.com/NumericalQuadrature/GaussQuadrature
+In comparing our MATLAB algorithms, we consider the most up-to-date MAT-
+LAB implementations developed so far, which, in our experience, are the set of al-
+gorithms provided with the Chebfun package. The Julia package FastGaussQuadra-
+ture.jl [5], largely influenced by Chebfun, is also a worthy contender. Adaptations of
+our MATLAB algorithms to other programming languages will be considered in the
+future. Regarding the Maple algorithms, there are no current alternatives, as these
+are, to our knowledge, the first arbitrary-accuracy algorithms for Gauss–Gegenbauer
+and Gauss–Hermite quadratures.
+The asymptotic and iterative approaches used in our algorithms have distinct
+advantages and their combination, as we demonstrate in this paper, yields the fastest
+and most accurate methods available, with the broadest range of validity with re-
+spect to the parameters. For example, in the Gauss–Jacobi case our algorithms are
+
+@@PAGE 3
+COMPUTATION OF CLASSICAL GAUSSIAN QUADRATURES
+3
+not subject to upper restrictions on the parameters α and β, which both the Chebfun
+and Julia packages have1 (−1 < α, β ≤5); the iterative algorithm, being globally
+convergent and independent of asymptotic approximations, enables the computation
+for large parameters.
+The iterative method, however, suffers a mild loss of accu-
+racy as the degree increases, and in that case the purely asymptotic methods are
+the perfect complement. Similarly, the iterative method allows the computation of
+Gauss–Laguerre quadratures for almost unbounded values of the parameter α, with
+asymptotic methods as an ideal replacement for large degrees; for Gauss–Laguerre, in
+addition, scaling can be used to further extend the computational range. Scaling can
+also be considered in the Gauss–Hermite case. Subsampling is also supported, both
+for Gauss–Laguerre and Gauss–Hermite quadratures.
+The paper is structured as follows. First, for each of the three classical Gaussian
+quadratures, we describe the different computational methods (iterative and asymp-
+totic), emphasizing aspects specific to each approach that were not fully detailed
+in previous publications.
+We begin with Gauss–Jacobi quadrature, with Gauss–
+Chebyshev and Gauss–Legendre as particularly important cases. For the Legendre
+case, a highly efficient method based purely on asymptotics and a look-up table for low
+degrees is presented. After discussing Gauss–Jacobi quadrature, the Gauss–Laguerre
+and Gauss–Hermite cases are described. Subsequently, we discuss the computation
+of Gauss–Radau and Gauss–Lobatto quadratures and the evaluation of barycentric
+weights for interpolation at orthogonal polynomial nodes. Finally, the last section
+summarizes the set of MATLAB and Maple algorithms accompanying this work.
+2. Gauss–Jacobi quadrature. We consider separately the Chebyshev cases
+|α| = |β| = 1/2, the Legendre case α = β = 0 and the more general Jacobi case
+(including Gauss–Gegenbauer quadrature α = β). Before describing these cases in
+detail, we give a brief summary of some properties of the general Gauss–Jacobi case
+that will be useful in the subsequent discussion.
+Jacobi polynomials are solutions of the differential equation
+(1 −x2)y′′(x) + [β −α −(α + β + 2)x]y′(x) + n(n + α + β + 1)y(x) = 0.
+With the change of variable x = cos θ, the function
+(2.1)
+Y (θ) = (1 −cos θ)(α+1/2)/2 (1 + cos θ)(β+1/2)/2 P (α,β)
+n
+(cos θ),
+satisfies the ODE
+(2.2)
+¨Y (θ) +
+"
+n + α + β + 1
+2
+2
++
+1
+4 −α2
+4 sin2 θ
+2
++
+1
+4 −β2
+4 cos2 θ
+2
+#
+Y (θ) = 0,
+where dots mean derivative with respect to θ. In this variable, the weights can be
+written
+(2.3)
+wi = Mn,α,β(1 −xi)α+1/2(1 + xi)β+1/2 ˙Y (θi)−2,
+where xi = cos θi are the nodes and the constant Mn,α,β is the same as in Table 1.
+The values | ˙Y (θi)| have a small variation as a function of i. This is a consequence
+of the fact that the coefficient of the ODE (2.2) is nearly constant as n →+∞in any
+1The Chebfun algorithm issues a warning when max{α, β} > 5 while the Julia package uses the
+slower Golub–Welsch algorithm in that case.
+
+@@PAGE 4
+4
+A. GIL, J. SEGURA AND N. M. TEMME
+compact subinterval of (−1, 1) (and therefore the solutions are close to trigonometric
+functions in a first approximation). This is consistent with the known asymptotic
+approximations as n →+∞(see for instance [26], Eq. (A.8)):
+(2.4)
+wi ∼π
+κ(1 −xi)α+1/2(1 + xi)β+1/2(1 + O(κ−2)), κ →+∞
+where
+(2.5)
+κ = n + α + β + 1
+2
+.
+and xi inside any fixed compact subinterval [a, b] of (−1, 1).
+2.1. Gauss–Chebyshev quadratures. For the Chebyshev cases, |α| = |β| =
+1/2, simple explicit formulas exist for the nodes and weights [25, Thm. 8.4]. The four
+cases can be summarized in a single formula as follows:
+(2.6)
+xk = cos
+ (n −k + α
+2 + 3
+4)πκ
+
+, k = 1, . . . n,
+wk = πκ(1 −xk)α+1/2(1 + xk)β+1/2, k = 1, . . . n,
+with κ as in Eq. (2.5). We have chosen the ordering −1 < x1 < ... < . . . xn < 1.
+We notice that these expressions correspond to the dominant terms in the asymptotic
+expansions as κ →+∞of the general Jacobi nodes and weights (compare, for instance,
+with Eq. (2.4)); this is no coincidence, as the coefficient of the ODE (2.2) is constant
+for |α| = |β| = 1/2.
+Care must be taken in order to avoid loss of accuracy in the evaluation of the
+trigonometric functions involved in (2.6). For instance, the previous expression for xk
+is not convenient for computing the nodes close to zero which, if α << n, correspond
+to values k ≃n/2. Indeed, we have xk = cos θk with θk = π/2 + δk, with |δk| small;
+then xk = −sin(δk) ≃−δk and δk = θk −π/2 suffers loss of accuracy by cancellation.
+In this case it is preferable to use the expression xk = −sin(( n
+2 −k + α−β+2
+4
+)πκ) where
+the small number n/2−k (compared to κ) is computed exactly. Similarly precautions
+must be taken for the factors 1 ± xk appearing in the weights.
+The careful handling of trigonometric functions remains crucial in the general
+Jacobi case when computing asymptotic expansions in elementary functions.
+2.2. Gauss–Legendre quadrature. The Gauss–Legendre case is a particularly
+important one and, in fact, it is customary to use the expression “Gauss quadrature”
+to refer to this method alone. Because xk = −xn−k+1 (−1 < x1 < ... < xn < 1) and
+wk = wn−k+1 we only need to compute the non-negative nodes and its corresponding
+weights.
+For Gauss–Legendre quadrature, the Bessel-type expansions of Legendre polyno-
+mials [28] enable explicit asymptotic expressions for nodes and weights, as in [1]. The
+Chebfun package legpts [4] follows this approach for n > 100. We also use Bogaert’s
+expansions, but only for a fixed number of nodes and weights: for n > 80, the 35
+largest positive nodes and corresponding weights wi are computed using Bogaert’s
+formulas, while expansions in elementary functions are considered for the rest. For
+n ≤80, we use a look-up table storing precomputed nodes and weights with full
+double precision (16 significant digits), generated using the arbitrary accuracy imple-
+mentation for Gauss–Gegenbauer quadrature based on the iterative method described
+in [17], which is provided in the software package accompanying this paper.
+
+@@PAGE 5
+COMPUTATION OF CLASSICAL GAUSSIAN QUADRATURES
+5
+In the Bogaert formulas the nodes can be computed as xn−k+1 = cos θk, k =
+1, . . . n, where θk is approximated by
+(2.7)
+θk =
+3
+X
+i=0
+Fi(αk, cot αk)κ−2i + O(κ−8),
+and the weights by
+(2.8)
+wn−k+1 =
+2
+κ2J1(jk)2
+sin αk
+αk
+ 3
+X
+i=0
+Wi(αk, cot αk)κ−2i + O(κ−8)
+!−1
+,
+where the O(κ−8) terms are not needed in our algorithms. Because only the nonneg-
+ative nodes need to be computed, it is enough to take k = 1, . . . ⌊(n + 1)/2⌋.
+In these expressions αk = jk/κ, where jk is the k-th positive zero of the Bessel
+function of order 0 (J0(x)), κ = n + 1/2, and J1(x) is the Bessel function of order 1.
+The functions Fi and Wi are given in [1] for i = 0, . . . 5 and the first two are F0(x, u) =
+x, F1(u, x) = (ux −1)/(8x), W0(u, x) = 1 and W1(u, x) = (ux + x2 −1)/(8x2). For
+our purpose we only need the first four functions Fi and Gi.
+Because we are computing with Bogaert’s formulas only for 35 nodes, we can use
+precomputed values for the zeros of the Bessel function jk and the values J1(jk).
+With respect to the expansions in terms of elementary functions, the expansion
+described in [15, sect. 2.2.2], particularizing for α = β = 0, provides an elementary
+asymptotic approximation for the nodes. An expansion for the weights is obtained by
+substituting the expansion for the nodes in the expression for the weights in Table 1,
+considering the expansion for P ′
+n(x) for large n and then re-expanding, similarly as was
+done in [24] for the first few terms. We skip further details of the computation. The
+results coincide with those obtained in [26] by using the Riemann-Hilbert approach
+and can be written as follows:
+(2.9)
+xk =
+ck
+
+1 −
+1
+8κ2 + 33 + 28r2
+k
+384κ4
+−865 + 2060r2
+k + 1208r4
+k
+5120κ6
++ O(κ−8)
+
+wk =
+πκsk
+
+1 −
+1
+8κ2 + 33 + 84r2
+k + 56r4
+k
+384κ4
+−865 + 6180r2
+k + 10160r4
+k + 4832r6
+k
+5120κ6
++ O(κ−8)
+
+where κ = n + 1/2 and, for k = 1, . . . n,
+(2.10)
+ck = −cos
+
+(4k −1) π
+4κ
+
+= sin
+
+(2k −n −1) π
+2κ
+
+sk = sin
+
+(4k −1) π
+4κ
+
+, rk = ck/sk.
+Observe that ck = −cn−k+1 and sk = sn−k+1, as corresponds to the symmetry
+relations xk = −xn−k+1 and wk = wn−k+1. The exact symmetry relations are not
+explicit in the Bogaert formulas, but hold asymptotically.
+As discussed for the Chebyshev case, care has to be taken in the evaluation of the
+trigonometric functions in order to avoid accuracy degradation. For instance, the two
+
+@@PAGE 6
+6
+A. GIL, J. SEGURA AND N. M. TEMME
+expressions for ck in Eq. (2.10) are not equivalent numerically and the second one is
+preferable for the nodes close to the origin.
+For n > 80, both expansions (Bessel-type and elementary) coincide within full
+double precision accuracy for the 36th largest node and its corresponding weight; this
+indicates that the elementary expansions suffice to compute all the nodes and weights
+except for the largest 35 positive nodes. This is confirmed by comparing these results
+with the higher accuracy Maple implementation of Gauss–Gegenbauer quadrature.
+Additionally, we have compared against the Chebfun implementation: our results
+coincide except that for n < 100 the accuracy of the Chebfun algorithm is slightly
+worse (when asymptotics is not used). Our MATLAB algorithm maintains full double
+precision for any degree, as the comparison against the Maple implementation shows.
+Summarizing, we consider the following scheme for computing Gauss–Legendre
+quadratures:
+1. Compute the non-negative nodes xk, k = ⌊n/2⌋+1 . . . n and the corresponding
+weights wk:
+(a) If n ≤80 use the look-up table.
+(b) If n > 80 use asymptotic approximations as follows:
+i. For the largest 35 positive nodes and its corresponding weights (xk,
+wk, k = n −34, . . . n) use Bogaert’s formulas (2.7) and (2.8).
+ii. Compute the rest of non-negative nodes and corresponding weights
+(xk, wk, k = ⌊n
+2 ⌋+ 1 . . . n −35) with the elementary expansions
+(2.9).
+2. Use symmetry for the negative nodes and the corresponding weights: xk =
+−xn−k+1 wk = wn−k+1, k = 1, . . . ⌊n/2⌋
+Combining the elementary and Bessel-type expansions has two advantages over
+using only the latter. First, computing central nodes with the elementary expansion
+ensures relative, not just absolute, accuracy. This relates to the precise computation
+of trigonometric functions (see section 2.1): while straightforward in the elementary
+case, the Bessel expansion involves xk ∼cos θn−k+1 = cos(jn−k+1/(n + 1/2)), and
+if θn−k+1 is close to π/2, we must compute θn−k+1 −π/2 accurately to avoid loss
+of relative accuracy2. Second, the elementary expansion is simpler, avoiding Bessel
+functions and their zeros, and is highly efficient.
+Our algorithm seems to be faster than those based solely on Bessel-type expan-
+sions for large enough n, as illustrated in Fig. 1. In this figure, the times are measured
+with the MATLAB instruction timeit. Both codes are so simple and efficient that
+the time spent is too small for a reliable measurement, and we have averaged the time
+over 100 cycles of computation for each node. Needless to say, the detail of the com-
+parative result will depend on the performance of the computer; the results in Fig.
+1 correspond to execution times on a typical laptop, specifically a laptop equipped
+with and Intel(R) Core(TM) i7-1355U processor with 10 cores (12 threads). The dif-
+ference can be smaller in higher performance computers. For instance, in an Intel(R)
+Core(TM) i7-14700K with 20 cores (28 threads), we observe roughly a reduction by
+a factor 2 in the relative difference (not shown), but legen is still more that 5 times
+faster than legpts for n ≤2000.
+2.3. General Jacobi case. The methods considered for the general Gauss–
+Jacobi case combine the iterative method of [17] with the asymptotic methods of
+[15]. The iterative method provides a fast method of computation for a wide range
+2For large enough n −k, this is possible via the MacMahon expansion for the zeros.
+
+@@PAGE 7
+COMPUTATION OF CLASSICAL GAUSSIAN QUADRATURES
+7
+0
+500
+1000
+1500
+2000
+ n
+10
+-8
+10
+-7
+10
+-6
+t
+Fig. 1. CPU times in seconds per node and weight spent by the algorithms legpts (Chebfun)
+and legen as a function of the degree n (with n from 10 to 2000 with step 10).
+The times are
+computed with MATLAB version 2024b running on a laptop with Intel(R) Core(TM) i7-1355U
+processor. The times are averaged over 100 evaluations for each value of n.
+of parameters; however, the accuracy of the weights worsens gradually as the degree
+increases and the asymptotic methods can be used as a replacement for moderate
+values of the parameters α and β.
+2.3.1. Iterative method. The iterative method used for all the three classical
+quadratures considered in this paper is based on the fourth order globally conver-
+gent method described in [27]. This method applies to homogeneous second order
+equations in normal form ¨Y (z) + Ω(z)Y (z) = 0 (where dots represent derivatives).
+Provided the monotonicity properties of Ω(z) are known, the method computes with
+certainty and fourth order convergence the zeros of any solution of the ODE, gener-
+ating monotonically all the zeros in the direction of decreasing Ω(z).
+The main idea is condensed in Theorem 1 of [17], which we recover here for
+completeness:
+Theorem 2.1. Let Y (z) be a solution of ¨Y (z) + Ω(z)Y (z) = 0 and let a be such
+that Y (a) = 0. Let b̸ = a such that Ω(b) > Ω(a) > 0 and Y (z)̸ = 0 in the open interval
+I between a and b. Assume that Ω(z) is differentiable and monotonic in the closure
+of I. Let j = sign(b −a), then for any z(0) ∈I S{b}, the sequence z(i+1) = Tj(z(i)),
+i = 0, 1, . . ., with
+(2.11)
+Tj(z) = z −
+1
+p
+Ω(z)
+arctanj
+p
+Ω(z)Y (z)
+˙Y (z)
+
+and
+(2.12)
+arctanj(ζ) =
+
+
+
+arctan(ζ) if jζ > 0,
+arctan(ζ) + jπ if jζ ≤0,
+jπ/2 if ζ = ±∞,
+is such that {z(i)}∞
+i=1 ⊂I and it converges monotonically to the root a with order of
+convergence 4 if Ω(z) is not constant (in which case the method is exact).
+
+@@PAGE 8
+8
+A. GIL, J. SEGURA AND N. M. TEMME
+The previous theorem gives a procedure to compute successive zeros in the di-
+rection of decreasing values of Ω(z). For a simple application of the method it is
+convenient that the monotonicity properties of Ω(z) are available and that the varia-
+tion of the coefficient Ω(z) is as small as possible, because the method is exact if Ω(z)
+is constant. Different changes of variable can be considered such that the transformed
+differential equation becomes suitable in this sense. This has to be combined with an
+adequate method for computing the Jacobi polynomial and its derivative (or related
+functions3); in our algorithms, as in [17], the main method considered for this purpose
+is Taylor series, with the successive derivatives in the series computed by differentia-
+tion of the ODE satisfied by Jacobi polynomials (or related functions). This approach
+was earlier considered in [18], and it is a simple but effective method of computation
+which, however, needs to be complemented with some alternative methods in the
+Jacobi case (and also for Gauss–Laguerre, as we later discuss).
+The algorithm for the general Jacobi case combines the use of three different
+changes of variable. For computing the Jacobi polynomial and its derivative (or related
+functions) with Taylor series the original variable x is used because the differential
+equation has polynomial coefficients and it is therefore easy to differentiate.
+The
+principal change of variable considered for the applying the fixed point method is
+z = tanh−1(x); the coefficient of the Liouville-transformed ODE in normal form in
+the variable z has even simpler monotonicity properties than that of Eq. (2.2). Finally,
+for nodes close to the end points ±1 the angular variable θ = arccos x is used to refine
+the results obtained with the fixed point method associated to the principal change
+of variable.
+For the particular case of Gauss–Gegenbauer quadrature we have implemented
+an arbitrary precision Maple algorithm in addition to the MATLAB algorithm. The
+computation of the Gegenbauer polynomial and its derivative (or related functions)
+by Taylor series is particularly simple due to the symmetry of the problem.
+The
+angular variable is not used in this Maple algorithm.
+For further details on the iterative method for Gauss–Jacobi quadrature, we refer
+to [17].
+2.3.2. Asymptotic method. Asymptotic methods have been employed for the
+computation of Gauss–Jacobi quadratures both in combination with iterative methods
+as in [20] or as independent iteration-free methods for Gauss–Legendre [1] and Gauss–
+Jacobi [15]. The Gauss–Hermite and Gauss–Laguerre cases were also described in [13].
+In [26], a Riemann-Hilbert analysis is considered for the three classical cases and some
+extensions.
+In our algorithms, the asymptotic computation of Gauss–Jacobi quadratures is
+based on the two types of asymptotic expansions described in [15]: an expansion
+in terms of elementary functions and a Bessel-type expansion [6]. The elementary
+expansion is valid in any fixed compact subinterval of (−1, 1) (therefore the nodes
+closest to ±1 are excluded). Contrarily, the Bessel expansion is uniformly valid in
+[−1 + δ, 1], where δ is an arbitrarily small positive number; because we can use the
+symmetry property P (α,β)
+n
+(x) = (−1)nP (β,α)
+n
+(−x) this expansion can be used for
+computing all the zeros of the Jacobi polynomials in (−1, 1).
+The Bessel-type expansion is the main method of computation in our algorithms.
+However, the expansion in terms of elementary functions is convenient for computing
+3Notice that the fixed point method applies to ODEs in normal form, and that transforming the
+ODE to this form may require a change of function, as for example in Eq. (2.1)
+
+@@PAGE 9
+COMPUTATION OF CLASSICAL GAUSSIAN QUADRATURES
+9
+the nodes with small absolute value in order to maintain relative accuracy, and not
+only absolute accuracy, similarly as discussed earlier for Gauss–Legendre quadrature.
+In our algorithm, 10% of the nodes are computed with the elementary expansion and
+the rest with the Bessel-type expansion.
+We consider enough terms in the asymptotic expansions so that they can be used
+with nearly double precision accuracy for n > 250 and moderate α and β. The range
+of the parameters α and β for which the expansions work accurately is larger as n
+increases, as we are discussing next.
+2.3.3. Combining the iterative and asymptotic methods. Our algorithm
+computes Gauss–Jacobi quadratures using the iterative method and the asymptotic
+expansions in complementary regions. The iterative method is fast and globally con-
+vergent and can be used for practically any values of the parameters, but with some
+error degradation as the degree increases. For that reason, it is convenient to replace
+the iterative method by asymptotic computation for sufficiently large degrees.
+The asymptotic approximations described in [15] hold for degrees n much larger
+that α and β, and it can be used for larger values of α and β as the degree n becomes
+larger. Asymptotic expansions valid for both large degree and parameters were dis-
+cussed in [16], but they are not implemented in the current version of the algorithms.
+For deciding which method, iterative or asymptotic, is more accurate, we compare
+them against an alternative method using extended accuracy. We compare against a
+quadruple precision version of the Golub-Welsch algorithm (GW) using the Advanpix
+multiprecision toolbox [21].
+We focus on the accuracy of the weights for deciding the regions of application
+of each method (the computation of the nodes is more accurate). We consider three
+different measures of the error of the weights. Denoting by w(Q)
+i
+the quadruple accu-
+racy weights and by wi the double precision weights, we define the maximum relative
+error (ϵmr), average relative error (ϵar) and relative total error (ϵr) as follows:
+(2.13)
+ϵmr = max
+i=1,...n
+1 −
+wi
+w(Q)
+i
+ , ϵar = 1
+n
+n
+X
+i=1
+1 −
+wi
+w(Q)
+i
+ , ϵrt =
+n
+X
+i=1
+|wi −w(Q)
+i
+|
+n
+X
+i=1
+w(Q)
+i
+.
+In order to simplify the analysis, we present the accuracy tests in terms of only two
+parameters: n and α2+β2. Obviously, some information is lost, but this simplification
+is useful for a simple selection of the methods.
+The accuracy comparison between the asymptotic and iterative methods is shown
+in Fig. 2, where accuracy comparisons are performed for 104 points randomly and uni-
+formly generated in the intervals n ∈[1, 3000], α, β ∈(−1, 15]. The iterative method,
+as we will see later, turns out to be around a factor 2 faster than the asymptotic
+method and, for this reason, when the accuracy of both methods is similar we prefer
+to use the iterative method. With this consideration, and given the accuracy checks
+shown in Fig. 2, a good compromise consist in using the asymptotic method when
+n > 250 and α2 + β2 < 4(n −195)/55, and the iterative method otherwise. To this,
+we add the restriction α2 + β2 < 2400 in order to avoid overflow/underflow problems
+in the computation of the asymptotic expansions (not shown in Fig. 2).
+2.3.4. Testing the combined algorithm. We now analyze the performance of
+the proposed algorithm in terms of computational range, accuracy, and speed. As we
+
+@@PAGE 10
+10
+A. GIL, J. SEGURA AND N. M. TEMME
+500
+1000
+1500
+2000
+2500
+3000
+n
+0
+100
+200
+300
+ α
+2+ β
+2
+500
+1000
+1500
+2000
+2500
+3000
+n
+0
+100
+200
+300
+ α
+2+ β
+2
+500
+1000
+1500
+2000
+2500
+3000
+n
+0
+100
+200
+300
+ α
+2+ β
+2
+Fig. 2. Comparison of the accuracy of the iterative and the asymptotic method for Gauss–
+Jacobi quadratures, as a function of the degree n and α2 + β2, for three different measures of
+accuracy: average relative error (left), maximum relative error (center) and relative total error
+(right). Denoting by R the ratio of the accuracy of the asymptotic method over the accuracy of the
+iterative method, we have R < 1 at the red points. 1 ≤R < 10 at the green points and R ≥10 at
+the blue points. The separation line α2 + β2 = min{ 4
+55 (n −195)} is also shown.
+demonstrate below, it outperforms previous methods by being faster and by remaining
+reliable over a wider range of parameter values, including large α and β.
+Range of computation. As shown in Fig. 3, our algorithm is able to compute
+Gauss–Jacobi quadratures parameters for α, β ∈(−1, 1000] and n ≤106, while for
+larger values of α and β the algorithm may fail to produce results. For generating the
+points for the figure we have considered values of n with n = ⌊106R⌋with R uniform
+pseudorandom numbers in [0, 1]; α and β are also generated by exponentiation of
+pseudorandom numbers.
+In the computable region, some of the weights might be too small when the
+parameters are large, and those weights are set to zero (red points in Fig. 3). However,
+for degrees smaller than 1000 the values of α and β may be as large as 100 and all
+the nodes and weights are computed with some degree of relative accuracy (which we
+later quantify in detail). For degrees n ≤106 all the weights given by the algorithm
+are non-zero for α and β smaller than 30. We notice that the region where some of
+the weights are set as zero (in red color in Fig. 3) crosses the separation line between
+the iterative and the asymptotic regions smoothly, showing that the limitation in the
+range of computable weights is intrinsic of double precision accuracy limitations, and
+not a particular limitation of the methods.
+Accuracy of the weights. In Fig. 4 we show the accuracy in the computation of
+the weights for n < 104, α, β ∈(−1, 100], with 104 points randomly generated by
+n = ⌊104R⌋, α, β = −2 + 102R, with R denoting different uniform pseudorandom
+numbers in [0, 1]. We consider two measures of accuracy, the most demanding one
+(maximum relative accuracy) and the less demanding one (relative total error).
+
+@@PAGE 11
+COMPUTATION OF CLASSICAL GAUSSIAN QUADRATURES
+11
+Fig. 3. Points where the algorithm fails to compute accurately the nodes and weights. At the
+black dots the algorithm is not able to compute any nodes or weights, while at the red nodes some of
+the weights underflow and error degradation is expected for the smallest computed weights. The solid
+line delimits the region where the asymptotic method is applied (bottom-right region in the figure)
+The maximum relative error when the iterative method is applied usually takes
+place at the extremes of the interval, which corresponds with the less significant
+weights when α, β > −1/2 (see Eq.
+(2.4)).
+This is expected because these are
+the last computed weights in the iterative algorithm and they are the closest to the
+singularities of the ODE (which affects the use of Taylor series). For α, β > −1/2
+this error degradation is not of much concern because the extreme weights are the
+smallest; however, this is not the case if α and/or β are smaller than −1/2, when the
+extreme nodes are the most significant. For this reason, the algorithm recalculates
+those extreme nodes and weights in the angular variable θ = arccos x for negative
+values of α or β. We refer to [17, Section 4] for further details.
+10
+1
+10
+2
+10
+3
+10
+4
+n
+10
+0
+10
+1
+10
+2
+( α
+2+β
+2)
+1/2
+Fig. 4.
+Accuracy of the algorithm for computing the weights of Gauss–Jacobi quadrature
+as functions of n and
+p
+α2 + β2 for two different accuracy measures:
+maximum relative error
+(left) and relative total error (right).
+The different colors correspond to different error interval:
+(0, 10−14] for black, (10−14, 10−13] for green, (10−13, 10−12] for blue, (10−12, 10−11] for magenta
+dots, (10−11, 10−10] for orange and (10−10, 10−9] for cyan. At red dots the GW algorithm fails to
+compute all the weights. In the right graph, no orange, cyan or red dots appear.
+With respect to the asymptotic computation of the extreme weights it is ob-
+served, as already commented in [20], that the computation of Bessel functions with
+the intrinsic MATLAB programs introduces some loss of precision for some weights
+corresponding to extreme nodes (we observe, as in [20], that the relative errors are of
+the order of 10−13). It should stressed again that this mild loss of relative accuracy
+
+@@PAGE 12
+12
+A. GIL, J. SEGURA AND N. M. TEMME
+is not so relevant as it only affect the smallest weights if α, β > −1/2.
+Accuracy of the nodes. Our methods produce results with nearly double preci-
+sion relative accuracy for all the nodes except possibly one. One has to take into
+account that one node could be exactly zero or close to zero and that relative ac-
+curacy is not possible for that node. This situation occurs trivially for odd-degree
+Gauss–Gegenbauer quadrature but also for Jacobi non-symmetrical cases. This is an
+unavoidable limitation in the computation of the nodes. We notice, however, that we
+may have this limitation for one node at most, differently to the approach in [20],
+where all the nodes are computed with absolute accuracy.
+In Fig. 5 we test the relative accuracy of the nodes, with points randomly gen-
+erated in the same way as in Fig. 4. The maximum relative error can be arbitrarily
+large because one of the nodes can be actually zero; in this case the second maximum
+relative error is a more reasonable error measure for the nodes. The second maximum
+relative error is the second greatest value in the set of relative errors for the nodes.
+We consider both error measures in Fig. 5.
+The plots in Fig. 5, particularly the right plot, show that the relative accuracy for
+the nodes is typically smaller that 10−14, with the notable exception of the isolated
+nodes which are very close to zero. Additionally, we observe some loss of accuracy
+for some values for which the asymptotic method is used (blue dots on both plots).
+This loss of accuracy is due to some lack of accuracy of the MATLAB algorithm for
+computing Bessel functions. The accuracy is in any case always smaller than 10−13.
+10
+1
+10
+2
+10
+3
+10
+4
+n
+10
+0
+10
+1
+10
+2
+( α
+2+β
+2)
+1/2
+10
+1
+10
+2
+10
+3
+10
+4
+n
+10
+0
+10
+1
+10
+2
+( α
+2+β
+2)
+1/2
+Fig. 5.
+Accuracy of the algorithm for computing the nodes of Gauss–Jacobi quadrature for
+two differrent accuracy measures:
+maximum relative error (left) and second maximum relative
+error (right).
+The different colors correspond to different error intervals:
+(0, 10−15] for black,
+(10−15, 10−14] for green, (10−14, 10−13] for blue, [10−13, 10−12) for magenta, [10−12, 10−11) for
+orange and [10−11, 10−10) for cyan.
+Magenta, orange and cyan dots are represented with wider
+circles for visibility.
+Speed of the methods. The iterative method is faster than the asymptotic method
+by around a factor two, and this is why we use the iterative method when both give
+similar accuracy. On the other hand, our asymptotic method is faster than methods
+described in [20, 4] because our expansions (particularly for the nodes) are sufficiently
+accurate so the iterative refinement is not needed. As a result, our algorithm appears
+to be significantly faster than previous approaches, as Fig. 6 shows.
+The plots in Fig. 6 correspond to 104 sets of uniformly generated values of n, α,
+and β, with values of n in the interval [1, 2000] and values of α and β in (−1, 5] in
+the left figure and in (−1, 10] in the right figure. The CPU times are represented as
+a function of n and, therefore, for each n the points may corresponding to different
+values of α and β and then to different methods of computation. That is the case
+
+@@PAGE 13
+COMPUTATION OF CLASSICAL GAUSSIAN QUADRATURES
+13
+0
+500
+1000
+1500
+2000
+n
+10
+-6
+10
+-5
+10
+-4
+t
+0
+500
+1000
+1500
+2000
+n
+10
+-6
+10
+-5
+10
+-4
+t
+Fig. 6. CPU times in seconds per node and weight spent by the algorithms jacpts (red dots)
+and GJ (black dots) as a function of the degree n. The times are computed with MATLAB version
+2024b running in a laptop with Intel(R) Core(TM) i7-1355U processor.
+of the black dots, corresponding to our algorithm: the lower curve of black dots are
+points for which the iterative method is applied while the upper curve corresponds
+to the asymptotic method.
+We notice that, as advanced, the iterative method is
+approximately two times faster than the asymptotic method. In the plot on the right,
+because the range for α and β is larger, there are more points where the iterative
+method is applied.
+The reason why the iterative method is so fast lies on two facts: first, the it-
+erative method has fourth order convergence and, second, the computations involve
+relatively simple expressions, in contrast with the more involved expressions for the
+coefficients in the asymptotic series; in addition, one of the asymptotic expansions
+requires the computation of Bessel function. As we discussed, the main reason for
+using asymptotics is accuracy, particularly for large degrees.
+3. Gauss–Laguerre quadrature. As for the Jacobi case, the algorithms for
+Gauss–Laguerre quadratures combine purely iterative and purely asymptotic meth-
+ods, applying each of them in complementary regions. The iterative method is de-
+scribed in [14] and the asymptotic approximations are developed in [13].
+In this
+section, we outline the main ingredients of the iterative method and we describe fur-
+ther details of the asymptotic method that were not fully developed in [13] and are
+necessary in the construction of the algorithms.
+Before this we recall some basic
+properties.
+Laguerre polynomials are solutions of the differential equation
+xw′′(x) + (α + 1 −x)w′(x) + nw(x) = 0.
+Considering the change x = z2 we have that
+(3.1)
+y(z) = zα+1/2e−z2/2L(α)
+n (z2)
+satisfies an equation in normal form
+(3.2)
+¨y(z) + A(z)y(z) = 0,
+A(z(x)) = −x + ν +
+1
+4 −α2
+x
+, ν = 4n + 2α + 2.
+The Gauss–Laguerre weights (see Table 1) can be written in terms of (3.1) as
+(3.3)
+wi = x
+α+ 1
+2
+i
+e−xiωi, ωi = 4Γ(n + α + 1)
+n! [ ˙y(zi)]2
+,
+
+@@PAGE 14
+14
+A. GIL, J. SEGURA AND N. M. TEMME
+where zi = √xi. We call the quantities ωi scaled weights. The scaled weights have
+slow variation as a function of i compared with the unscaled weights wi. This is in
+accordance with the asymptotic estimate for the weights [29, 15.3.15]
+(3.4)
+wi ∼
+π
+√nx
+α+ 1
+2
+i
+e−xi, n →∞
+for the nodes in any fixed closed subinterval of R+. Comparing this with (3.3) we
+conclude that | ˙y(zi)| has small variation as a function of i for large n, as could be
+expected because for large n the coefficient A(z) of (3.2) has slow variation in most
+of the interval where A(z) > 0 (where almost all the zeros lie, if not all of them).
+3.1. Iterative method. For the Gauss–Laguerre case, the iterative method is
+the main procedure for computing the nodes and weights.
+We again employ the
+method for second order ODEs described in [27], using the ODE (3.2). All the com-
+putations necessary can be performed in the variable z corresponding to the ODE
+(3.2), including local Taylor series for computing y(z) and its derivative, and no other
+variables are required (differently from the Gauss–Jacobi case).
+The ODE (3.2) is optimal for several reasons. In the first place, the coefficient
+A(z) has simple monotonicity properties, which is important because the fixed point
+method sweep of [27] should be applied in the direction of decreasing A(z). On the
+other hand, for large n the coefficient A(z) has small variation in most of the oscillation
+region, and because the nonlinear method of [27] is exact for ODEs with constant
+coefficients, the speed of convergence for computing each node tends to improve as n
+increases. In the third place, the scaled weights ωi are well conditioned as a function
+of zi because ¨y(zi) = 0.
+Finally, the resulting method admits subsampling in a
+natural way and one can easily compute only the weights that are greater than a
+given threshold.
+With respect to subsampling, we notice that the main dependence of the weights
+is carried by the factor f(x) = xα+1/2e−x (see (3.4)), and that f(x) has its maximum
+at xM = α + 1/2 when α > −1/2, which is a value close to the starting point for the
+fixed point method when |α| > 1/2 (xe =
+p
+α2 −1/4). Therefore, for |α| > 1/2 the
+fixed point method computes nodes in the direction of decreasing weights, starting
+from the most significant weights (close to xe) and computing the nodes at the right of
+xe in increasing order and at the left in decreasing order (in both cases in decreasing
+order for the weights). For |α| < 1/2 this is also true because the first computed node
+is the smallest, which corresponds to the largest weight.
+Let us then assume that the first computed node is the s-th positive node. After
+this the algorithm proceeds in the direction of decreasing weights, and the ratio Fi =
+f(xi)/f(xs) = exp(Fi), where
+(3.5)
+Fi = xs −xi + (α + 1/2) log(xi/xs)
+controls the size of the generated weights wi with respect to the dominant weight
+ws. If we want to compute only those weights such that wi/ws > δ we can stop the
+algorithm when the index i is such that Fi < log(δ). Typically, there are two such
+values of i for α large, one smaller and one large than s. Subsampling can save a
+considerable amount of time, particularly for large degrees, because the weights decay
+exponentially, as (3.4) shows.
+Because the sum of Laguerre weights is Pn
+i=1 wi = Γ(α + 1) for large α some
+weights may overflow. For this reason, our algorithms give the option of computing
+weights with unitary normalization (so that their sum is 1). The relation between
+
+@@PAGE 15
+COMPUTATION OF CLASSICAL GAUSSIAN QUADRATURES
+15
+scaled and unscaled weights is the same independently of the normalization of the
+weights, namely:
+ωi = exp(Fi)wi.
+Scaling is considered with respect to the weight ws described before, in the sense that
+ws = ωs. The algorithm also gives as an output the value of the node xs in order to
+connect scaled and unscaled weights.
+The algorithm proceeds as follows for computing the weights: first the scaled
+weights with an arbitrary normalization are computed and, from those, unscaled
+weights with this same normalization are obtained.
+During the computation, the
+algorithm checks the condition Fi < log(δ) if subsampling is required. After this,
+the weights are normalized to 1 and this same normalization is applied to the scaled
+weights. Finally, if the unitary normalization is not chosen, the scaled and unscaled
+weights are multiplied by Γ(α + 1).
+The scaled weights, particularly with the unitary normalization, can be computed
+without practical restrictions on the degree n and the parameter α > −1, with only
+some mild loss of accuracy as the degree increases. That the algorithm is practical
+unrestricted is a distinctive characteristic not shared by any previous algorithm.
+3.2. Asymptotic methods. Our asymptotic algorithm is based on the expan-
+sions described in [13]. Bessel-type expansions are considered for 80% of the nodes
+and weights, while the remaining 20% (corresponding to the largest nodes) are com-
+puted with Airy-type expansions. We describe additional details that were not given
+in [13] and which are important in the construction of the algorithms.
+3.2.1. Airy-type expansion. The asymptotic computation of the nodes with
+the Airy expansion is described in detail in [15, Section 3.2.1]. The starting point is
+the following representation for L(α)
+n (νx) discussed in section 3.2 of [13] (see also [7])
+(3.6)
+L(α)
+n (ν˜x) = (−1)n e
+1
+2 ν˜xχ(ζ)
+2αν
+1
+3
+
+Ai
+
+ν2/3ζ
+
+A(ζ) + ν−4
+3 Ai′ 
+ν2/3ζ
+
+B(ζ)
+
+with expansions A(ζ) ∼P∞
+j=0
+α2j
+ν2j ,
+B(ζ) ∼P∞
+j=0
+β2j+1
+ν2j ,
+ν →∞, uniformly for
+bounded α and ˜x ∈(˜x0, ∞], where ˜x0 ∈(0, 1), a fixed number.
+Details on the
+coefficients are given in [13]. The factor χ(ζ) is χ(ζ) = 2
+1
+2 ˜x−1
+4 −1
+2 α (ζ/(˜x −1))
+1
+4 .
+In the oscillatory region, where the nodes lie, we have 0 < ˜x < 1 and
+(3.7)
+2
+3(−ζ)
+3
+2 = 1
+2
+
+arccos
+√
+˜x −
+p
+˜x −˜x2
+
+.
+The asymptotic approximation of the nodes is obtained by inverting the as-
+ymptotic series (3.6), the first order approximations being the values ζ(0)
+i
+such that
+Ai
+
+ν2/3ζ(0)
+i
+
+= 0, that is ζ(0)
+i
+= ν−2/3ai, with ai the i-the real (negative) zero of
+Ai(z), and the asymptotic series for the nodes in the variable ζ is written
+(3.8)
+ζi = ζ(0)
+i
++ ζ(1)
+i
+ν2 + ζ(2)
+i
+ν4 + · · · .
+Details on the computation of the coefficients of this asymptotic expansion are given
+in [13]. We only mention that for computing the expansion we need the relation (3.7)
+and its inverse. In our algorithms we consider the change ˜x = cos2 θ
+2, which leads to
+
+@@PAGE 16
+16
+A. GIL, J. SEGURA AND N. M. TEMME
+8
+3(−ζ)3/2 = θ −sin θ, which is solved numerically with the Newton method 4. For
+small (−ζ)3/2 (which is the case for the largest nodes) loss of accuracy is expected
+due to cancellations, and it is better to write the solution of of p3/6 = θ −sin θ as
+θ = p
+
+1 + 1
+60p2 +
+1
+1400p4 +
+1
+25200p6 + · · ·
+
+,
+which, as we have checked, gives full double precision accuracy with 8 terms if p < 0.45.
+The asymptotic computation of the weights involves the function ˙y(zi) in (3.3),
+which requires the derivative of the Laguerre polynomial. In [13], it is suggested to use
+the property L(α)′
+n
+(x) = L(α)
+n (x) −L(α+1)
+n
+(x) (an alternative is L(α)′
+n
+(x) = L(α+1)
+n−1 (x)).
+However, the use of such relations involves the application of (3.6) with an argument
+of the Airy functions different from that which appeared in the computation of the
+nodes (because n and/or α are different). We have found that the computation of the
+Airy functions involved is simpler and more accurate by considering an expansion for
+the derivative with exactly the same dependencies. For this reason, next we obtain
+the Airy-type expansion for the derivative of the Laguerre polynomial.
+Differentiating (3.6) with respect to ζ we get
+(3.9)
+d
+dζ L(α)
+n (ν˜x) = ν d˜x
+dζ L(α)
+n
+′(ν˜x) =
+
+1
+2ν d˜x
+dζ + χ′(ζ)
+χ(ζ)
+
+L(α)
+n (ν˜x) +
+(−1)n e
+1
+2 ν˜xχ(ζ)
+2αν
+1
+3
+ 
+ν2/3Ai′ 
+ν2/3ζ
+
+A(ζ) + Ai
+
+ν2/3ζ
+
+A′(ζ) +
+ζAi
+
+ν2/3ζ
+
+B(ζ) + ν−4/3Ai′ 
+ν2/3ζ
+
+B′(ζ)
+!
+,
+which gives
+(3.10)
+L(α)
+n
+′(ν˜x) = (−1)n e
+1
+2 ν˜xχ(ζ)
+2αν2/3
+dζ
+d˜x
+
+ν−2
+3 Ai
+
+ν2/3ζ
+
+C(ζ) + Ai′ 
+ν2/3ζ
+
+D(ζ)
+
+,
+with
+(3.11)
+C(ζ) = ϕ(ζ)A(ζ) + A′(ζ) + ζB(ζ),
+D(ζ) = A(ζ) + B′(ζ)ν−2 + ϕ(ζ)B(ζ)ν−2,
+ϕ(ζ) = 1
+2ν d˜x
+dζ + χ′(ζ)
+χ(ζ) .
+We have the expansions
+(3.12)
+C(ζ) ∼
+∞
+X
+j=0
+γ2j
+ν2j ,
+D(ζ) ∼
+∞
+X
+j=0
+δ2j
+ν2j ,
+ν →∞,
+where δ0 = α0 = 1 and
+(3.13)
+γ2j = ϕ(ζ)α2j + α′
+2j + ζβ2j+1,
+j = 0, 1, 2, , . . . ,
+δ2j = α2j + β′
+2j−1 + ϕ(ζ)β2j−1,
+j = 1, 2, 3, . . . .
+4This change is also considered in [13], after Eq. (75), but it is erroneously written x = cos2 θ
+
+@@PAGE 17
+COMPUTATION OF CLASSICAL GAUSSIAN QUADRATURES
+17
+Observe that ϕ(ζ) depends on ν, and we can rearrange the expansions and coefficients
+by using the relation of ϕ(ζ) given in (3.11).
+In the algorithm the expression (3.10) is used for calculating the scaled weights
+ωi and from those the unscaled weights. For the scaled weights (Eq. (3.3)), we need
+to compute ˙y(zi), with xi = z2
+i the zeros of L(α)
+n (x) and y(z) as in (3.1). Considering
+(3.10) this can be written
+˙y(zi) = (−1)n ν
+α
+2 + 1
+12
+2α−1
+2
+ ¯xi −1
+ζi
+1/4 
+ν−2
+3 Ai
+
+ν2/3ζi
+
+C(ζi) + Ai′ 
+ν2/3ζi
+
+D(ζi)
+
+,
+with ˜xi = xi/ν and ζi the value of ζ corresponding to the node xi. In order to calculate
+Ai
+ ν2/3ζi
+
+and Ai′  ν2/3ζi
+
+, we take into account that ν2/3ζn−i+1 = ai + δi, where
+ai is the i-th negative zero of the Airy function Ai(x) and δi is a small correction
+that is accurately computed asymptotically with (3.8). We can compute the Airy
+function using few terms in the Taylor series which, using Ai′(x) = xAi(x) and because
+Ai(ai) = 0, can be written as
+(3.14)
+Ai(ν2/3ζi) = δiAi′(ai)
+
+1 + ai
+6 δ2
+i + 1
+12δ3
+i + a2
+i
+120δ4
+i + ai
+120δ5
+i + . . .
+
+.
+Similarly, for the derivative
+(3.15)
+Ai′(ν2/3ζi) = Ai′(ai)
+
+1 + ai
+2 δ2
+i + 1
+3δ3
+i + a2
+i
+24δ4
+i + ai
+20δ5
+i + . . .
+
+.
+With this we only need to compute the derivative of the Airy function at the zeros
+of the Airy function. In our algorithms we use a small number of precomputed values
+of Ai′(ai) (for i = 1, ..., 20), and if more values are needed we compute them with
+the MATLAB implementation of the Airy function with values of ai approximated
+by MacMahon asymptotic expansions for large i. The computation of Ai′(ai) is well
+conditioned as a function of ai, because Ai′′(ai) = 0; because of this, the values Ai′(ai)
+can be computed with full double accuracy.
+3.2.2. Bessel-type expansion. The Bessel expansions considered in our algo-
+rithms are those described in sections 3.3 and 3.4 of [13]. The only aspect which was
+not discussed in detail in [13] is the fact that the computation of the Bessel functions
+appearing in the expansions for the weights requires special precautions.
+The evaluation of the weights involves the asymptotic computation (for large n)
+of the function ˙y(zi) in (3.3) by means of the expansion of [13, Eqs. (114) and (115)]5,
+and this requires the computation of the Bessel function Jα
+ ν√ζ
+
+for values of ν√ζ
+near zeros of Jα
+ ν√ζ
+6. This computation can be unstable if done directly using
+standard numerical implementations for the Bessel function. The situation is very
+similar to the one we described before for the Airy-type expansion.
+More specifically, for computing the nodes using the Bessel expansion we use the
+values
+ζk = ζ0,k + ϵk = j2
+k
+ν2 + ϵk,
+5We notice that we missed to mention in Eq. (115) of [13] that the variable φ appearing in this
+equation is φ = 1
+2 (1 −1/ρ)1/2/√ζ.
+6Observe that for the Bessel-type expansions in [13, sections 3.3 and 3.4] we denoted ν = 2n +
+α + 1, while here we prefer to denote ν = 4n + 2α + 2, as in Eq. (3.2), in order to be consistent with
+the notation of the Airy expansion we described earlier.
+
+@@PAGE 18
+18
+A. GIL, J. SEGURA AND N. M. TEMME
+where jk is a zero of the Bessel function Jα(z) and ϵk is a small correction which is
+computed accurately with an asymptotic series in powers of ν−2. The computation
+of the weights thus requires the computation Jα
+ ν√ζk
+
+. We write
+(3.16)
+ν
+p
+ζk = jk + δk, δk =
+ϵk/ζ0,k
+1 +
+q
+1 + ϵk/ζ0,k
+jk,
+and δk is accurately computed. Then, for computing Jα(jk + δk), where Jα(jk) = 0
+and δk/jk << 1 we proceed similarly as in [15, section 3.3], using the expansion
+(3.17)
+Jα(u + h) = λα
+∞
+X
+m=0
+wm
+m! Jα+m(u),
+w = −h(2u + h)
+2u
+.
+with u = jk and h = δk.
+3.3. Combining the iterative and asymptotic methods. For deciding the
+regions where each of the two methods is used in the final algorithm we follow a
+similar strategy as for the Gauss–Jacobi case.
+We compare both methods against a higher precision algorithm.
+Comparing
+against an extended precision of the Golub-Welsch algorithm is not convenient be-
+cause the exponential decay of the weights causes drastic loss of the accuracy for
+the smallest weights7. In addition, scaling of the weights is not possible in the GW
+method. Instead, we compare the asymptotic and iterative methods against a quadru-
+ple precision version of the iterative method. In these tests we consider subsampling
+and only those nodes xi and weights wi are computed such that, approximately,
+wi/ maxj=1,...n{wj} > 10−300 (more precisely, such that Fi > −300 log(10), see (3.5)).
+Fig. 7 shows the regions where the iterative method is more accurate than the
+asymptotic method and vice-versa. As measure of the error, we take the maximum
+relative error for the scaled weights (with unitary normalization); the other two er-
+ror measures considered before in the Gauss–Jacobi case (average relative error and
+relative total error) give similar pictures but favoring slightly more the asymptotic
+approach. We give preference to the iterative method because it is a faster and so we
+consider the error criteria favoring this method.
+From the comparison of accuracies of Fig. 7, it appears reasonable to apply the
+asymptotic method in the following regions of parameter space:
+1. 80 < n ≤275 and −1 < a ≤(n −1380)/1300.
+2. 275 < n ≤400 and −1 < a ≤1.5.
+3. 400 < n and −1 < a ≤5.
+For the rest of parameters we use the iterative method except n ≤5, where we
+use the GW method. We do not consider the iterative method for n < 5 because the
+method was not originally designed for such small values of n (see [14, section 4.2
+and 4.3 ] for further details). A version for n < 5 is possible, but GW does the job
+perfectly for any α (no scaled weights are produced, though).
+The asymptotic expansions are computed with a fixed number of terms. The
+performance may vary by adding additional terms, particularly in the small n region,
+at the cost of less computational efficiency. Because the iterative method is quite
+accurate and more efficient that the asymptotic method (roughly 2 −3 times faster),
+7For example, for n = 30, only the first 20 weights (corresponding to the smallest nodes) are
+computed with relative accuracy better than 10−10 in double precision arithmetic.
+
+@@PAGE 19
+COMPUTATION OF CLASSICAL GAUSSIAN QUADRATURES
+19
+50
+100
+150
+200
+250
+300
+350
+400
+n
+-1,0
+-0,9
+-0,8
+-0,7
+-0,6
+-0,5
+ α
+Fig. 7. Comparison of the maximum relative error of the iterative and the asymptotic method
+for computing Gauss–Laguerre quadratures. At the red points the iterative method is more accurate
+that the asymptotic method, while the opposite is true both for the green and the blue points; at
+the blue points the accuracy of the iterative method is ten times worse than that of the asymptotic
+method. The separation lines between the methods used in the combined algorithm are also shown.
+we prefer to use the latter method when possible.
+We notice, however, that the
+asymptotic method is more accurate for moderate α, and particularly as we approach
+the boundary α = −1.
+This is as expected, because in the limit α →−1+, the
+smallest root of the Laguerre polynomial approaches zero, which is a singularity of
+the ODE; therefore, the Taylor method used for computing the solution of the ODE
+(3.1) in the iterative method tends to fail. This is clearly shown in Fig. 7 (right)
+where it is observed that the asymptotic method is better for small α even for values
+close to n = 80.
+As commented in the Gauss–Jacobi case, the accuracy of the Bessel-type asymp-
+totic expansions is limited by the accuracy in the computation of Bessel functions
+with the intrinsic MATLAB procedure. For the Gauss–Laguerre case, this limitation
+is of higher importance because it affects the smallest positive nodes, and therefore
+the most significant weights for small α. In order to improve the accuracy of the
+algorithm we use our own algorithms (included in the package) for the computation
+of Bessel functions, which prove to be more accurate that the MATLAB intrinsic
+implementation, at least for small orders; we use our expansions for −1 < α ≤5 and
+use the intrinsic MATLAB codes for α > 5.
+3.4. Testing the combined algorithm. Fig. 8 shows the accuracy of the com-
+bined algorithm for computing scaled unitary weights when subsampling is considered
+(with the same level of subsampling as in the previous section). The figure on the
+left is generated with random points uniformly distributed, while the figure on the
+right shows a larger range with points exponentially generated. Both figures show
+that the asymptotic method produces accuracies for the scaled weights always better
+than 10−13 and most of the times better than 10−14. The worst case scenario for the
+algorithm is when the iterative method is used for values very close to α = −1, for
+the reasons explained before.
+For brevity, we do not show a detailed comparison with other methods, and
+in particular with the algorithm lagpts included in the Chebfun package [4]. Our
+algorithm is generally faster and also more accurate. More specifically, for n < 3000,
+where lagpts used a combination of non-asymptotic methods, our codes are typically
+5 −10 times faster and compute the nodes and weights accurately in a much larger
+range of α (practically unrestricted).
+For n > 3000 lagpts uses the asymptotics
+approximations from [26] and it might be faster (by less than a factor 2) than our
+
+@@PAGE 20
+20
+A. GIL, J. SEGURA AND N. M. TEMME
+10
+1
+10
+2
+10
+3
+10
+4
+n
+10
+0
+10
+1
+10
+2
+ α+2
+Fig. 8. Accuracy of the scaled weights obtained with the combined algorithm for two ranges
+of the parameters.
+The different colors represent maximum relative accuracies in the intervals
+[10−16+k, 10−16+k+1), with k = 0 for back, k = 1 for green, k = 2 for blue, k = 3 for magenta,
+k = 4 for orange and k = 5 for cyan.
+The figures also show the separation line between the
+asymptotic and iterative methods.
+algorithm when asymptotics is used8, but we notice a significant drop in the accuracy
+of the weights given by lagpts. For instance, for n = 3002, α = 0, the worst relative
+error for the first 100 weights (the most significant ones) is 3 10−15 for our algorithm
+and 9 10−10 for lagpts; the situation gets worse as the degree becomes larger. On the
+other hand, our algorithm presents novel features not shared by previous algorithms
+as there are no practical restrictions on the parameters and subsampling is available.
+4. Gauss–Hermite quadrature. The algorithms in this section are based on
+the asymptotic methods of [13] and the iterative methods of [14]. We outline the
+main ingredients of the iterative method needed and we describe further details of the
+asymptotic method that were not fully developed in [13].
+Hermite polynomials Hn(x) are solutions of the differential equation w′′(x) −
+2xw′(x) + 2nw(x) = 0. With the change of function y(x) = e−x2/2Hn(x), the trans-
+formed function satisfies
+(4.1)
+y′′(x) + A(x)y(x) = 0, A(x) = 2n + 1 −x2.
+The nodes xi of n-point Gauss–Hermite quadrature are the roots of Hn(x), which are
+symmetric around the origin, and the weights wi can be written as (see Table 1):
+wi = e−x2
+i ωi, ωi = √π2n+1n!y′(xi)−2,
+where the quantities ωi are the scaled weights. The scaled weights have slow variation
+as a function of i compared with the unscaled weights wi, in accordance with the
+asymptotic estimate for the weights
+wi ∼
+π
+√
+2n
+e−x2
+i , n →∞,
+and as could be expected from the behavior of the ODE (4.1).
+4.1. Iterative method. The iterative method for Gauss–Hermite is a simple,
+accurate and efficient method of computation.
+The nodes are computed with full
+double accuracy, while some mild degradation is observed in the computation of the
+8For such large values of n our algorithm may be accelerated by considering less terms in the
+asymptotic expansions; we will consider this possibility in future versions of the software
+
+@@PAGE 21
+COMPUTATION OF CLASSICAL GAUSSIAN QUADRATURES
+21
+weights as the degree increases. For computing scaled weights for large n, the asymp-
+totic methods produce higher accuracy. However, as we discuss later, the iterative
+method for Gauss–Hermite also has a number of advantages with respect to asymp-
+totics.
+The iterative method is based on the use of fixed point method stemming from
+the ODE (4.1), and the positive nodes are generated in increasing order together
+with their corresponding weights. The algorithm is remarkably simple and accurate
+and can be prepared to work with arbitrary accuracy. We provide both MATLAB
+(double precision) and Maple (arbitrary precision) implementations. For a detailed
+description of the algorithm we refer to [14].
+4.2. Asymptotic methods. We describe here some numerical aspects of the
+asymptotic computation which were not described in [13] and which are important
+for an accurate computation, particularly of the weights.
+We consider two types of asymptotic methods: asymptotics in terms of elementary
+functions and Airy-type asymptotics. The former is accurate for most of the nodes
+while the accuracy degrades for the largest nodes, for which the Airy-type expansions
+are preferable. We have checked numerically that only the last 20 nodes (at most)
+should be computed with the Airy-type expansion.
+The use of the elementary expansion is described in detail in [14]; however, for
+the Airy-type expansion some improvements are considered in the algorithm which
+we describe next.
+4.2.1. Computation of the Airy-type expansion. As in [13], we denote
+y(x) = e−x2/2Hn(x) and define the scaled weights as
+˜wi =
+√π2n+1n!
+y′(xi)2
+= 2√πn!
+
+U ′
+
+−n −1
+2,
+√
+2xi
+−2
+where in the last equation we have used the relation between Hermite polynomials
+and parabolic cylinder functions [30, 12.7.2] y(x) = 2n/2U(−n −1
+2,
+√
+2x).
+As we
+did earlier in the Laguerre case, we need to give a brief description regarding the
+asymptotic computation of the derivative y′(xi). For this purpose, we use the Airy-
+type expansion for Parabolic Cylinder functions (see [30], section 12.10(vii)).
+Denoting µ = √2n + 1 and t = x/µ, we have
+(4.2)
+U ′
+
+−n −1
+2,
+√
+2x
+
+∼(2π)
+1
+2 µ
+2
+3 g(µ)
+ϕ(ζ)
+
+
+Ai
+
+µ
+4
+3 ζ
+
+µ
+4
+3
+C(ζ) + Ai′ 
+µ
+4
+3 ζ
+
+D(ζ)
+
+,
+where
+1
+3(−ζ)3/2 = 1
+2
+ arccos t −t
+√
+1 −t2
+in the region where the nodes lie (|t| <
+1) and g(µ), ϕ(ζ) are as defined in [30, section 12.20]. The coefficients admit the
+expansions
+(4.3)
+C(ζ) =
+∞
+X
+s=0
+Cs(ζ)
+µ4s ,
+D(ζ) =
+∞
+X
+s=0
+Ds(ζ)
+µ4s .
+In order to avoid numerical cancellations when computing the coefficients when
+t = x/µ is close to 1 (ζ small) in the above representations, which is the case for the
+largest zeros, we can first expand ζ in powers of |t−1| and the coefficients Ck(ζ), Dk(ζ),
+which are analytic at ζ = 0, in powers of eζ = 2−1
+3 ζ.
+
+@@PAGE 22
+22
+A. GIL, J. SEGURA AND N. M. TEMME
+For small values of |t −1| and |ζ|, we use the expansions
+(4.4)
+2−1
+3 ζ = (t −1) + 1
+10(t −1)2 −
+2
+175(t −1)3 + O
+ (t −1)4
+Ck(ζ) = 2−1
+3
+X
+j=0
+ck
+j eζj, Dk(ζ) =
+X
+j=0
+dk
+j eζj,
+where eζ = 2−1
+3 ζ and the coefficients ck
+j , dk
+j are rational numbers.
+With respect to the computation of the Airy functions, a similar procedure as
+described for the Gauss–Laguerre case can be used here. Indeed, the dominant term
+in the asymptotic approximation for the nodes is determined by setting to zero the
+dominant contribution in the expansion for the Hermite polynomial [30, 12.10.35]. If
+ζi is the value of ζ corresponding to the node xi, we have µ4/3ζn−i+1 = ai + δi, where
+δi can be computed accurately and δi/ai << 1. We can compute the Airy functions
+in (4.2) using Taylor series. For Gauss–Hermite quadrature the Airy-type expansion
+is only used for the last 20 weights and we store the precomputed values of ai and
+Ai′(ai), i = 1, . . . 20.
+4.3. Comparing the iterative and asymptotic methods. The accuracy of
+the iterative and asymptotic methods is compared in Table 2. The nodes are computed
+with slightly more accuracy for the iterative method, which produces full double
+precision accuracy for any degree. Contrarily, the scaled weights are more accurately
+computed with the asymptotic method when n ≥150 than with the iterative method.
+However, the maximum relative error for the unscaled weights which are computable in
+double precision (limited by underflow) is very similar for the iterative and asymptotic
+method. The main source of error for the unscaled weights is the exponential factor
+e−x2
+i , which is slightly more accurately computed with the iterative method.
+Therefore, each method has its advantages in terms of accuracy. But because
+the iterative method is faster by a factor 10 approximately, we consider the iterative
+method the main method of computation. Differently to the Jacobi and Laguerre
+cases, we do not combined the two approaches in a single algorithm because none of
+them is superior in terms of accuracy to the other one, but the iterative method is
+faster.
+5. Further applications. In this section, we discuss how to compute the Gauss–
+Lobatto and Gauss–Radau quadratures, as well as the barycentric weights associated
+to the different sets of classical nodes (including Gauss–Lobatto and Gauss–Radau
+variants).
+5.1. Gauss–Radau and Gauss–Lobatto quadratures. In some applications,
+for instance for solving boundary problems, it can be interesting to consider rules with
+the maximal degree of polynomial exactness which include one or two of the endpoints
+of the interval of integration as nodes of integration. When only one of the endpoints
+is considered the rule is called of Gauss–Radau type, and when the two endpoints are
+used of Gauss–Lobatto type.
+Let us first consider a generic Gauss–Radau case for a weight function w(x) in an
+interval [a, b] with x = a as a node:
+(5.1)
+I(f) =
+Z b
+a
+f(x)w(x)dx ≈Qn(f) = w0f(a) +
+n
+X
+i=1
+wif(xi).
+
+@@PAGE 23
+COMPUTATION OF CLASSICAL GAUSSIAN QUADRATURES
+23
+n
+max ϵ(xi)
+max ϵ(ωi)
+ϵ(w1)
+%
+max ϵ(ωi)
+max ϵ(wi)
+150
+1.6 10−16
+1.5 10−14
+3.2 10−15
+100
+1.5 10−14
+1.1 10−13
+5.8 10−16
+2.2 10−15
+5.5 10−16
+2.2 10−15
+9.5 10−14
+500
+1.7 10−16
+1.5 10−14
+2.1 10−15
+92
+1.5 10−14
+1.2 10−13
+5.8 10−16
+1.3 10−15
+3.7 10−16
+1.3 10−15
+3.2 10−13
+103
+1.7 10−16
+3.8 10−14
+3.1 10−15
+70.2
+2.7 10−14
+1.3 10−13
+7.7 10−16
+2.9 10−15
+7.5 10−17
+9.4 10−16
+6.8 10−13
+104
+2.0 10−16
+7.7 10−13
+3.0 10−15
+23.52
+1.3 10−13
+2.3 10−13
+1.2 10−15
+3.8 10−15
+1.1 10−15
+1.8 10−15
+8.8 10−13
+105
+1.6 10−16
+8.4 10−13
+2.0 10−14
+7.47
+2.6 10−13
+3.9 10−13
+1.6 10−15
+4.7 10−15
+7.1 10−16
+1.3 10−15
+4.9 10−13
+106
+1.6 10−16
+5.1 10−11
+6.4 10−14
+2.36
+7.1 10−13
+8.3 10−13
+1.5 10−15
+4.4 10−15
+7.5 10−16
+1.4 10−15
+6.8 10−13
+Table 2
+Relative errors for the iterative and asymptotic methods for different values of the degree n.
+For each n, the first line corresponds to the iterative method and the second to asymptotic method.
+max ϵ(xi), max ϵ(ωi) and max ϵ(wi) denote the maximum relative error for the nodes, scaled weights
+and unscaled weights respectively, while ϵ(w1) is the relative error for the most significant weight.
+The last three columns correspond to the computation with subsampling, in which only the nodes
+and weights such that wi/w1 > 10−300 are computed; the column labeled as % gives the percentage
+of nodes that are computed.
+The maximal possible degree of accuracy is 2n. We describe briefly how to obtain
+the nodes and weights in this generic case and we later summarize the results for the
+classical cases.
+According to a well-know theorem (see the first theorem in section 2.7.1 of [3]) the
+maximal degree in rule (5.1) is achieved with an interpolatory formula which has as
+internal nodes those of the (for instance monic) polynomial pR
+n (x) of degree n which
+is orthogonal to all the polynomials of degree less than n with respect to the weight
+function wR(x) = (x −a)w(x).
+Notice that, denoting by wR
+i the weights of the n-point Gaussian quadrature for
+the weight function wR(x) in the interval [a, b], we have
+Ik =
+Z b
+a
+xkwR(x)dx =
+n
+X
+i=1
+wR
+i xk
+i , k = 0, 1, . . . 2n −1.
+On the other hand, because wR(x) = (x −a)w(x) and the rule Qn(f) has degree of
+exactness 2n
+Ik = I((x −a)xk) =
+n
+X
+i=1
+wi(xi −a)xk
+i , k = 0, 1, . . . 2n −1.
+Therefore, considering the last two equations one concludes that
+(5.2)
+wi = wR
+i /(xi −a).
+For the Gauss–Radau case with x = b as a node we proceed similarly. For the
+Gauss–Lobatto case, with both x = a and xb as nodes, the internal nodes are the
+zeros of the polynomial pL
+n(x) orthogonal with respect wL(x) = (x −a)(b −x)w(x),
+and the relation between weights follow similarly: wi = wL
+i /[(xi −a)(b −xi)].
+
+@@PAGE 24
+24
+A. GIL, J. SEGURA AND N. M. TEMME
+As for the boundary node(s), and considering again the Gauss–Radau case with
+x = a as a node, because pR
+n (xi) = 0, i = 1..n and Qn has degree of exactness 2n
+(5.3)
+I(pR
+n (x)) =
+Z b
+a
+pR
+n (x)w(x)dx = Qn(pR
+n (x)) = w0pR
+n (a).
+For the Gauss–Lobatto case we would consider the integration of (x −a)pL
+n(x)
+and (b −x)pL
+n(x) for determining the boundary nodes.
+For the cases of classical Gaussian rules the polynomials pR
+n (x) are classical or-
+thogonal polynomials themselves, and the boundary nodes can be computed explicitly.
+Take for instance the case of Gauss–Radau–Laguerre quadrature, which is the Radau
+case considered before with a = 0, b = +∞, w(x) = x−αe−x. The Laguerre weight
+is w(x) = xαe−x, and in this case pR
+n (x) = L(α+1)
+n
+(x) is the orthogonal polynomial
+associated to the weight wR(x) = xw(x). To compute the Gauss–Radau–Laguerre
+quadrature, we first compute the nodes xR
+i and weights wR
+i of Gauss–Laguerre quad-
+rature with parameter α + 1; then the internal nodes of the Gauss–Radau–Laguerre
+quadrature with parameter α are xi = xR
+i , i = 1, . . . n, and the internal weights are
+wi = wR
+i /xi, i = 1, . . . n. The boundary weight, considering (5.3) is
+(5.4)
+w0 =
+1
+L(α+1)
+n
+(0)
+Z +∞
+0
+L(α+1)
+n
+(x)xαe−xdx,
+and because L(α+1)
+n
+(x) = Pn
+j=0 L(α)
+j
+(x) [22, 18.18.37], using the orthogonality of
+Laguerre polynomials and the fact that L(α)
+n (0) = (α + 1)n/n! we have
+(5.5)
+w0 =
+n!
+(α + 2)n
+Z +∞
+0
+xαe−xdx = Γ(α + 1)Γ(α + 2)n!
+Γ(n + α + 2)
+.
+For the rest of Gauss–Radau and Gauss–Lobatto quadratures the computation
+of the boundary weights follow similar ideas, and the main task is to compute, as
+in (5.4), the integral of an orthogonal polynomial of the same family associated to
+the weight function, but with one displaced parameter. For details, we mention [8]
+for Gauss–Radau formulae and [9] for Gauss–Lobatto, and we only summarize the
+results:
+1. Gauss–Laguerre–Radau. Let xR
+i
+and wR
+i
+be the nodes and weights for the
+n-point Gauss–Laguerre formula with parameter α + 1, then the quadrature rule
+(5.6)
+Z +∞
+0
+f(x)xαe−xdx ≈Qn(f) = w0f(0) +
+n
+X
+i=1
+wif(xi)
+has maximal degree of exactness 2n taking xi = xR
+i , wi = wR
+i /xR
+i , i = 1, . . . n, and
+with w0 given by (5.5).
+2. Gauss–Jacobi–Radau with x = −1 as a node. Let xR
+i and wR
+i be the nodes
+and weights for the n-point Gauss–Jacobi formula with parameters α and β + 1, then
+the quadrature rule
+(5.7)
+Z 1
+−1
+f(x)(1 −x)α(1 + x)βdx ≈Qn(f) = w0f(−1) +
+n
+X
+i=1
+wif(xi)
+has maximal degree of exactness 2n taking xi = xR
+i , wi = wR
+i /(1 + xR
+i ), i = 1, . . . n,
+and with
+w0 = 2α+β+1 Γ(β + 1)Γ(β + 2)Γ(n + 1)Γ(n + α + 1)
+Γ(n + β + 2)Γ(n + α + β + 2)
+.
+
+@@PAGE 25
+COMPUTATION OF CLASSICAL GAUSSIAN QUADRATURES
+25
+3. Gauss–Jacobi–Radau with x = +1 as a node. Let xR
+i and wR
+i be the nodes
+and weights for the n-point Gauss–Jacobi formula with parameters α + 1 and β, then
+the quadrature rule
+(5.8)
+Z 1
+−1
+f(x)(1 −x)α(1 + x)βdx ≈Qn(f) =
+n
+X
+i=1
+wif(xi) + wn+1f(1)
+has maximal degree of exactness 2n taking xi = xR
+i , wi = wR
+i /(1 −xR
+i ), i = 1, . . . n,
+and with
+wn+1 = 2α+β+1 Γ(α + 1)Γ(α + 2)Γ(n + 1)Γ(n + β + 1)
+Γ(n + α + 2)Γ(n + α + β + 2)
+4. Gauss–Jacobi–Lobatto. Let xR
+i and wR
+i be the nodes and weights for the n-
+point Gauss–Jacobi formula with parameters α + 1 and β + 1, then the quadrature
+rule
+(5.9)
+Z 1
+−1
+f(x)(1 −x)α(1 + x)βdx ≈Qn(f) = w0f(−1) +
+n
+X
+i=1
+wif(xi) + wn+1f(1)
+has maximal degree of exactness 2n + 1 taking xi = xR
+i , wi = wR
+i /(1 −(xR
+i )2),
+i = 1, . . . n, and with
+w0 = 2α+β+1 Γ(β + 1)Γ(β + 2)Γ(n + 1)Γ(n + α + 2)
+Γ(n + β + 2)Γ(n + α + β + 3)
+,
+wn+1 = 2α+β+1 Γ(α + 1)Γ(α + 2)Γ(n + 1)Γ(n + β + 2)
+Γ(n + α + 2)Γ(n + α + β + 3)
+.
+5.2. Barycentric interpolation. Let S = {(xi, fi), i = 1, . . . n} be a set of
+points of R2 with xi̸ = xj if i̸ = j, then it is well known that the polynomial P(x) of
+the smallest degree such that P(xi) = fi can be written in the barycentric form as
+(5.10)
+P(x) =
+n
+X
+i=1
+uifi
+x −xi
+,
+n
+X
+i=1
+ui
+x −xi
+, ui = k
+
+
+n
+Y
+j=1,j̸=i
+(xi −xj)
+
+
+−1
+,
+and the values ui are called barycentric weights, with k an arbitrary constant. The
+barycentric weights can also be written as
+(5.11)
+ui = kΦ′(xi)−1, Φ(x) =
+n
+Y
+j=1
+(x −xj).
+Therefore, for interpolation at the n simple zeros of a polynomial of degree n, the
+barycentric weights can be computed as the inverse of the derivative of the polynomial
+at the zeros.
+In our algorithms, we compute barycentric nodes and weights for the classical
+Gaussian quadratures, including also the Gauss–Radau and Gauss–Lobatto variants.
+Just by comparing the expression of the Gaussian weights with (5.11) we can relate the
+barycentric weights with the Gaussian weights. Φ′(xi) in (5.11) is the derivative of the
+monic orthogonal polynomial at the node xi, and this same quantity appears in the
+expression for the Gauss weights (squared). Neglecting constant multiplicative factors
+(not depending on the nodes xi), the relation is thus very simple. For the Hermite case
+
+@@PAGE 26
+26
+A. GIL, J. SEGURA AND N. M. TEMME
+Hermite
+Laguerre
+Jacobi
+ui = (−1)i√wi
+ui = (−1)i√xiwi
+ui = (−1)ip
+(1 −x2
+i )wi
+u0 =
+p
+(α + 1)w0
+u0 =
+p
+2(β + 1)w0
+ui = (−1)i√wi
+ui = (−1)ip
+(1 −xi)wi
+ui = (−1)ip
+(1 + xi)wi
+un+1 = (−1)n+1p
+2(α + 1)wn+1
+u0 =
+p
+(β + 1)w0
+ui = (−1)i√wi
+un+1 = (−1)n+1p
+(α + 1)wn+1
+Table 3
+Relation of the barycentric weights with the Gauss (first row), Gauss–Radau (second and third
+rows) and Gauss–Lobatto (fourth row) weights.
+we can write ui = (−1)i√wi where the (−1)i is due to the fact that, being all the zeros
+of Φ(x) simple, the sign of the derivative is opposite in consecutive zeros; similarly, for
+the Laguerre case ui = (−1)i√xiwi and for the Jacobi case ui = (−1)ip
+(1 −x2
+i )wi.
+It is also possible to relate the Gauss and barycentric weights for Gauss–Radau
+and Gauss–Laguerre quadratures (see [33]). We summarize these results in Table 3.
+Matlab algorithms
+Gauss-Jacobi quadrature
+function GJ: Computation of Gauss-Jacobi quadrature
+function legen: Computation of Gauss-Legendre quadrature
+function rlJ: Computation of Gauss-Radau-Jacobi and Gauss-Lobatto
+-Jacobi quadratures and barycentric weights
+Gauss-Laguerre quadrature
+function GL: Computation of Gauss-Laguerre quadrature
+function rL: Computation of Gauss-Radau-Laguerre quadrature and
+barycentric weights
+Gauss-Hermite quadrature
+function GHa: Asymptotic computation of Gauss-Hermite quadrature
+function GHi: Iterative computation of Gauss-Hermite quadrature
+function bH: Computation of barycentric weights
+Examples
+Maple algorithms
+Gauss-Gegenbauer quadrature
+gegenbauer.mpl Maple algorithm
+gegenbauer.mws illustrative Maple worksheet
+Gauss-Hermite quadrature
+hermite.mpl Maple algorithm
+hermite.mws illustrative Maple worksheet
+Fig. 9. Overview of the software provided for Gauss quadratures
+6. Brief description of the MATLAB and Maple algorithms. The codes
+are available at
+http://github.com/NumericalQuadrature/GaussQuadrature
+The original release (v1.0.0), publicly available at this site, contains the versions used
+in the present paper.
+
+@@PAGE 27
+COMPUTATION OF CLASSICAL GAUSSIAN QUADRATURES
+27
+The different algorithms are documented at the website, including details on the
+input/output, modes of computation, and error handling; this information is also
+provided in the comment lines in the headings of the codes. Additionally, examples
+showing the use of the MATLAB algorithms are provided in the MATLAB folder.
+Maple worksheets are included in the corresponding folder, demonstrating the use of
+the arbitrary-precision algorithms for the symmetric cases.
+A description of the components of the software library is shown in Figure 9.
+Acknowledgments. The authors gratefully acknowledge the two anonymous
+reviewers for their valuable comments and suggestions.
+REFERENCES
+[1] I. Bogaert, Iteration-free computation of Gauss-Legendre quadrature nodes and weights,
+SIAM J. Sci. Comput., 36 (2014), pp. A1008–A1026, https://doi.org/10.1137/140954969.
+[2] J. Bremer, On the numerical calculation of the roots of special functions satisfying second
+order ordinary differential equations, SIAM J. Sci. Comput., 39 (2017), pp. A55–A82,
+https://doi.org/10.1137/16M1057139.
+[3] P. J. Davis and P. Rabinowitz, Methods of numerical integration, Computer Science and
+Applied Mathematics, Academic Press, Inc., Orlando, FL, second ed., 1984.
+[4] T. A. Driscoll, N. Hale, and L. N. Trefethen, Chebfun guide, Pafnuty Publications, Ox-
+ford, 2014.
+[5] FastGaussQuadrature
+developers,
+Fastgaussquadrature.jl,
+http://juliaapproximation.
+github.io/FastGaussQuadrature.jl.
+[6] C. L. Frenzen and R. Wong, A uniform asymptotic expansion of the Jacobi polynomials
+with error bounds, Canad. J. Math., 37 (1985), pp. 979–1007, https://doi.org/10.4153/
+CJM-1985-053-5.
+[7] C. L. Frenzen and R. Wong, Uniform asymptotic expansions of Laguerre polynomials, SIAM
+J. Math. Anal., 19 (1988), pp. 1232–1248, https://doi.org/10.1137/0519087.
+[8] W. Gautschi, Gauss-Radau formulae for Jacobi and Laguerre weight functions, Math. Com-
+put. Simulation, 54 (2000), pp. 403–412, https://doi.org/10.1016/S0378-4754(00)00179-8.
+[9] W. Gautschi, High-order Gauss-Lobatto formulae, Numer. Algorithms, 25 (2000), pp. 213–
+222, https://doi.org/10.1023/A:1016689830453.
+[10] W. Gautschi, Orthogonal polynomials: computation and approximation, Numerical Mathe-
+matics and Scientific Computation, Oxford University Press, New York, 2004.
+Oxford
+Science Publications.
+[11] W. Gautschi and R. S. Varga, Error bounds for Gaussian quadrature of analytic functions,
+SIAM J. Numer. Anal., 20 (1983), pp. 1170–1186, https://doi.org/10.1137/0720087.
+[12] A. Gil, J. Segura, and N. M. Temme, Numerical methods for special functions, Society for
+Industrial and Applied Mathematics (SIAM), Philadelphia, PA, 2007, https://doi.org/10.
+1137/1.9780898717822.
+[13] A. Gil, J. Segura, and N. M. Temme, Asymptotic approximations to the nodes and weights of
+Gauss-Hermite and Gauss-Laguerre quadratures, Stud. Appl. Math., 140 (2018), pp. 298–
+332, https://doi.org/10.1111/sapm.12201.
+[14] A. Gil, J. Segura, and N. M. Temme, Fast, reliable and unrestricted iterative computation of
+Gauss-Hermite and Gauss-Laguerre quadratures, Numer. Math., 143 (2019), pp. 649–682,
+https://doi.org/10.1007/s00211-019-01066-2.
+[15] A. Gil, J. Segura, and N. M. Temme, Noniterative computation of Gauss-Jacobi quadrature,
+SIAM J. Sci. Comput., 41 (2019), pp. A668–A693, https://doi.org/10.1137/18M1179006.
+[16] A. Gil, J. Segura, and N. M. Temme, Asymptotic expansions of Jacobi polynomials and
+of the nodes and weights of Gauss-Jacobi quadrature for large degree and parameters in
+terms of elementary functions, J. Math. Anal. Appl., 494 (2021), pp. Paper No. 124642,
+14, https://doi.org/10.1016/j.jmaa.2020.124642.
+[17] A. Gil, J. Segura, and N. M. Temme, Fast and reliable high-accuracy computation of Gauss-
+Jacobi quadrature, Numer. Algorithms, 87 (2021), pp. 1391–1419, https://doi.org/10.1007/
+s11075-020-01012-6.
+[18] A. Glaser, X. Liu, and V. Rokhlin, A fast algorithm for the calculation of the roots of
+special functions, SIAM J. Sci. Comput., 29 (2007), pp. 1420–1438, https://doi.org/10.
+1137/06067016X.
+[19] G. H. Golub and J. H. Welsch, Calculation of Gauss quadrature rules, Math. Comp., 23
+
+@@PAGE 28
+28
+A. GIL, J. SEGURA AND N. M. TEMME
+(1969), pp. 221–230; addendum, ibid. 23 (1969), no. 106, loose microfiche suppl. A1–A10,
+https://doi.org/10.2307/2004418.
+[20] N. Hale and A. Townsend, Fast and accurate computation of Gauss-Legendre and Gauss-
+Jacobi quadrature nodes and weights, SIAM J. Sci. Comput., 35 (2013), pp. A652–A674,
+https://doi.org/10.1137/120889873.
+[21] P. Holoborodko, Multiprecision computing toolbox for Matlab, version 5.1.0.15432. Advanpix
+LLC., http://www.advanpix.com/.
+[22] T. H. Koornwinder, R. Wong, R. Koekoek, and R. F. Swarttouw, Orthogonal polyno-
+mials, in NIST handbook of mathematical functions, U.S. Dept. Commerce, Washington,
+DC, 2010, pp. 435–484.
+[23] T. Laudadio, N. Mastronardi, and P. Van Dooren, Computing Gaussian quadrature rules
+with high relative accuracy, Numer. Algorithms, 92 (2023), pp. 767–793, https://doi.org/
+10.1007/s11075-022-01297-9.
+[24] O. L´opez Pouso and J. Segura, Uniform relations between the Gauss-Legendre nodes
+and weights, J. Inequal. Appl., (2025), pp. Paper No. 40, 27, https://doi.org/10.1186/
+s13660-025-03283-w.
+[25] J. C. Mason and D. C. Handscomb, Chebyshev polynomials, Chapman & Hall/CRC, Boca
+Raton, FL, 2003.
+[26] P. Opsomer and D. Huybrechs, High-order asymptotic expansions of Gaussian quadrature
+rules with classical and generalized weight functions, J. Comput. Appl. Math., 434 (2023),
+pp. Paper No. 115317, 22, https://doi.org/10.1016/j.cam.2023.115317.
+[27] J. Segura, Reliable computation of the zeros of solutions of second order linear ODEs using a
+fourth order method, SIAM J. Numer. Anal., 48 (2010), pp. 452–469, https://doi.org/10.
+1137/090747762.
+[28] G. Szeg¨o, Uber Einige Asymptotische Entwicklungen der Legendreschen Funktionen, Proc.
+London Math. Soc. (2), 36 (1934), pp. 427–450, https://doi.org/10.1112/plms/s2-36.1.427.
+[29] G. Szeg¨o, Orthogonal polynomials, vol. Vol. XXIII of American Mathematical Society Collo-
+quium Publications, American Mathematical Society, Providence, RI, fourth ed., 1975.
+[30] N. M. Temme, Parabolic cylinder functions, in NIST handbook of mathematical functions,
+U.S. Dept. Commerce, Washington, DC, 2010, pp. 303–319.
+[31] L. N. Trefethen, Is Gauss quadrature better than Clenshaw-Curtis?, SIAM Rev., 50 (2008),
+pp. 67–87, https://doi.org/10.1137/060659831.
+[32] L. N. Trefethen, Exactness of quadrature formulas, SIAM Rev., 64 (2022), pp. 132–150,
+https://doi.org/10.1137/20M1389522.
+[33] H. Wang, D. Huybrechs, and S. Vandewalle, Explicit barycentric weights for polynomial
+interpolation in the roots or extrema of classical orthogonal polynomials, Math. Comp., 83
+(2014), pp. 2893–2914, https://doi.org/10.1090/S0025-5718-2014-02821-4.
+[34] S. Xiang and F. Bornemann, On the convergence rates of Gauss and Clenshaw-Curtis quad-
+rature for functions of limited regularity, SIAM J. Numer. Anal., 50 (2012), pp. 2581–2587,
+https://doi.org/10.1137/120869845.

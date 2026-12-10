@@ -1,0 +1,23 @@
+Exact moments, low-degree monic roots and weights, Legendre strict bounds, gamma algebra: PASS
+precision 100 moments 1.62876e-99 Chebyshev 3.32895e-99 zero equality 2.28597e-100 endpoint DD 1.079e-82
+counts {'endpoint scales': 222, 'endpoint DD': 4576, 'midpoint upper gap': 165, 'D': 1221, 'rational gap': 1221, 'zero equality': 99, 'envelope gap': 1122, 'bound gap': 1122, 'signed DD': 25168} maximum order 32
+min midpoint upper gap 2.63387409e-32 ('0.999999999999999999999999', 65)
+min D 1.721008923e-28 ('1e-24', 65, 0)
+min rational gap 2.63387409e-32 ('0.999999999999999999999999', 65, 32)
+min envelope gap 1.79178008e-34 ('0.999999999999999999999999', 65, 31)
+min bound gap 1.195893432e-58 ('0.999999999999999999999999', 65, 31)
+min signed DD 7.91408764e-32 ('0.999999999999999999999999', 65, (31, 32))
+precision 155 moments 2.85515e-154 Chebyshev 4.87123e-154 zero equality 2.56373e-155 endpoint DD 1.9761e-137
+counts {'endpoint scales': 222, 'endpoint DD': 4576, 'midpoint upper gap': 165, 'D': 1221, 'rational gap': 1221, 'zero equality': 99, 'envelope gap': 1122, 'bound gap': 1122, 'signed DD': 25168} maximum order 32
+min midpoint upper gap 2.63387409e-32 ('0.999999999999999999999999', 65)
+min D 1.721008923e-28 ('1e-24', 65, 0)
+min rational gap 2.63387409e-32 ('0.999999999999999999999999', 65, 32)
+min envelope gap 1.79178008e-34 ('0.999999999999999999999999', 65, 31)
+min bound gap 1.195893432e-58 ('0.999999999999999999999999', 65, 31)
+min signed DD 7.91408764e-32 ('0.999999999999999999999999', 65, (31, 32))
+max relative drift across all positive gaps and DDs 1.2688998e-54 ('signed DD', ('0.999999999999999999999999', 65, (16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32)))
+sharpness 0.001 0.772319483673 0.993961412767 0.999881480048 0.999992415026 0.999999523144
+sharpness 0.25 0.757780510191 0.99213681582 0.999838595181 0.999989611583 0.999999345948
+sharpness 0.5 0.792984124971 0.991858906562 0.999825263038 0.999988689176 0.999999286836
+sharpness 0.999 0.909382245362 0.995085220478 0.999885035703 0.999992473592 0.999999524071
+lambda > 1 sign reversal: PASS
